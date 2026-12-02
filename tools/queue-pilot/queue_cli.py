@@ -202,7 +202,7 @@ def reconcile_fixture(db):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices="dry-run once start status stop manual reconcile-fixture".split())
+    parser.add_argument("command", choices="dry-run once start status stop manual reconcile-fixture approved-115".split())
     parser.add_argument("--fixture", type=Path, default=SAMPLE)
     parser.add_argument("--github", action="store_true", help="read-only GitHub preview")
     parser.add_argument("--interval", type=float, default=3600)
@@ -229,6 +229,15 @@ def main():
         return
     ROOT.mkdir(mode=0o700, exist_ok=True)
     db = getdb()
+    if args.command == "approved-115":
+        from approved_readme import run
+        with lock("loop"), lock("writer"):
+            if db.execute("select 1 from owners where role='writer'").fetchone() or db.execute(
+                "select 1 from jobs where phase not in ('pilot-complete','failed')"
+            ).fetchone():
+                raise RuntimeError("unfinished work; reconcile before publication")
+            emit(issue=115, draft=run())
+        return
     if args.command == "reconcile-fixture":
         with lock("loop"), lock("writer"):
             reconcile_fixture(db)

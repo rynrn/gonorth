@@ -40,3 +40,11 @@ The live executor and model reviewer are disabled. A host desktop session has ac
 The synthetic worker receives the old heading, new heading and a fixed public sample as strings. The wrapper rejects extra fixture fields, derives the target filename from the numeric fixture ID, checks the approved baseline and exactly one occurrence, and accepts only the registered replacement. A separate deterministic process receives only the proposed unified diff on stdin. The wrapper checks the baseline again before writing and reads back the result before recording success. The loop, stop and writer locks also apply to this path.
 
 For a live text model, the official OpenAI Responses API supports a request containing only text with `tools: []`, `tool_choice: "none"` and `store: false`. The trusted caller would submit the three public strings and make a separate request containing only the diff for review. No model output would become a command or path. API authentication and possible usage charges require a separately authorized connection. This pilot makes no API requests and has no live model adapter. Before live background execution, authorize the connection and spending limit, register one real public replacement locally, then integrate the adapter and verify one isolated run through the CLI. The current start command runs fixtures exclusively.
+
+### One-time README demo for #115
+
+Run `python -B tools/queue-pilot/queue_cli.py approved-115` from the repository root.
+This explicit command uses the authenticated GitHub CLI to submit the pinned README
+replacement as a draft PR in rynrn/gonorth. It shares the loop and writer locks,
+checks the issue and base revision, and verifies the resulting commit. The fixed
+head branch identifies an existing draft on retry. The polling loop runs fixtures only.
