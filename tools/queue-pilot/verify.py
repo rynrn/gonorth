@@ -23,7 +23,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--public-health", action="store_true")
     args = parser.parse_args()
-    tests = subprocess.run([sys.executable, "-B", str(Path(__file__).with_name("test_queue.py")), "-v"])
+    tests = subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", str(Path(__file__).parent), "-v"])
     report = {"regression_exit": tests.returncode}
     code = tests.returncode
     if args.public_health:

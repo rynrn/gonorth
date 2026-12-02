@@ -1,3 +1,4 @@
+from contextlib import closing
 import json
 import os
 from pathlib import Path
@@ -89,6 +90,45 @@ class Pilot(unittest.TestCase):
         self.assertEqual(proc.wait(timeout=5), 0)
         self.assertTrue((self.state/"draft-2.json").exists())
         self.assertFalse((self.state/"fixture-3.txt").exists())
+
+    def test_github_is_preview_only(self):
+        for cmd in ["once", "start", "manual", "reconcile-fixture"]:
+            self.assertEqual(self.invoke(cmd, "--github").returncode, 2)
+        self.assertFalse(self.state.exists())
+
+    def test_lost_publication_response(self):
+        script = self.src/"queue_cli.py"
+        script.write_text(script.read_text().replace(
+            '                    set_phase(db, number, "pilot-complete")',
+            '                    os._exit(23)'))
+        self.assertEqual(self.invoke("once").returncode, 23)
+        path = self.state/"draft-2.json"
+        original = path.read_bytes()
+        stamp = path.stat().st_mtime_ns
+        self.assertNotEqual(self.invoke("once").returncode, 0)
+        self.assertEqual(self.invoke("reconcile-fixture").returncode, 0)
+        self.assertIsNone(json.loads(self.invoke("once").stdout)["selected"])
+        self.assertEqual((path.read_bytes(), path.stat().st_mtime_ns), (original, stamp))
+
+    def test_unknown_publication_remains_blocked(self):
+        script = self.src/"queue_cli.py"
+        script.write_text(script.read_text().replace(
+            '                    set_phase(db, number, "pilot-complete")',
+            '                    os._exit(23)'))
+        self.assertEqual(self.invoke("once").returncode, 23)
+        receipt = self.state/"draft-2.json"
+        with closing(sqlite3.connect(self.state/"journal.sqlite", isolation_level=None)) as db:
+            token = db.execute("select token from publication_intent where n=2").fetchone()[0]
+            db.execute("update owners set token='mismatch' where role='writer'")
+        self.assertNotEqual(self.invoke("reconcile-fixture").returncode, 0)
+        with closing(sqlite3.connect(self.state/"journal.sqlite", isolation_level=None)) as db:
+            db.execute("update owners set token=? where role='writer'", (token,))
+        receipt.write_text('{"fixture":2,"draft":true,"operation":"unrelated"}')
+        self.assertNotEqual(self.invoke("reconcile-fixture").returncode, 0)
+        receipt.unlink()
+        self.assertNotEqual(self.invoke("reconcile-fixture").returncode, 0)
+        self.assertNotEqual(self.invoke("once").returncode, 0)
+
 
     def test_regression_failure(self):
         script = self.src/"queue_cli.py"

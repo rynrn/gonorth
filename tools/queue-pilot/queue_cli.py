@@ -55,6 +55,7 @@ def getdb():
     db = sqlite3.connect(ROOT / "journal.sqlite", isolation_level=None)
     db.execute("create table if not exists jobs(n integer primary key, phase text)")
     db.execute("create table if not exists owners(role text primary key, token text, pid integer, stopped integer)")
+    db.execute("create table if not exists publication_intent(n integer primary key, token text not null unique)")
     return db
 
 
@@ -79,7 +80,8 @@ def run_job(db, path, manual=False):
         if number is None and not manual:
             emit(selected=None)
             return
-        db.execute("insert into owners values('writer',?,?,0)", (uuid.uuid4().hex, os.getpid()))
+        token = uuid.uuid4().hex
+        db.execute("insert into owners values('writer',?,?,0)", (token, os.getpid()))
         if manual:
             emit(manual="fixture writer ready; enter sample to write or exit to finish")
             for line in sys.stdin:
@@ -113,9 +115,10 @@ def run_job(db, path, manual=False):
                     text=True, env={k:os.environ[k] for k in ("SystemRoot",) if k in os.environ},
                     cwd=ROOT, timeout=15, check=False)
                 if review.returncode == 0:
+                    db.execute("insert into publication_intent values(?,?)", (number,token))
                     set_phase(db, number, "record-fixture-pr")
                     with (ROOT / f"draft-{number}.json").open("x", encoding="utf8") as receipt:
-                        json.dump({"fixture":number,"draft":True}, receipt)
+                        json.dump({"fixture":number,"draft":True,"operation":token}, receipt)
                     set_phase(db, number, "pilot-complete")
                     break
             else:
@@ -125,12 +128,45 @@ def run_job(db, path, manual=False):
         db.execute("delete from owners where role='writer'")
 
 
+def reconcile_fixture(db):
+    rows = db.execute("select n,phase from jobs where phase not in ('pilot-complete','failed')").fetchall()
+    owner = db.execute("select token from owners where role='writer'").fetchone()
+    if not owner or len(rows) != 1 or rows[0][1] != "record-fixture-pr":
+        raise RuntimeError("no uniquely identifiable pending fixture publication")
+    number = rows[0][0]
+    intent = db.execute("select token from publication_intent where n=?", (number,)).fetchone()
+    if intent != owner:
+        raise RuntimeError("fixture owner does not match publication intent")
+    receipt = ROOT / f"draft-{number}.json"
+    target = ROOT / f"fixture-{number}.txt"
+    if (json.loads(receipt.read_text(encoding="utf8")) !=
+        {"fixture":number,"draft":True,"operation":owner[0]} or
+        target.read_text(encoding="utf8") != EXPECTED):
+        raise RuntimeError("fixture evidence mismatch; reconcile offline")
+    db.execute("begin immediate")
+    changed = db.execute("update jobs set phase='pilot-complete' where n=? and phase='record-fixture-pr'", (number,))
+    released = db.execute("delete from owners where role='writer' and token=?", owner)
+    if changed.rowcount != 1 or released.rowcount != 1:
+        db.rollback()
+        raise RuntimeError("fixture state changed; reconcile offline")
+    db.commit()
+    emit(reconciled=number)
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices="dry-run once start status stop manual".split())
+    parser.add_argument("command", choices="dry-run once start status stop manual reconcile-fixture".split())
     parser.add_argument("--fixture", type=Path, default=SAMPLE)
+    parser.add_argument("--github", action="store_true", help="read-only GitHub preview")
     parser.add_argument("--interval", type=float, default=3600)
     args = parser.parse_args()
+    if args.github:
+        if args.command != "dry-run":
+            parser.error("--github only supports dry-run")
+        sys.dont_write_bytecode = True
+        from github_source import preview
+        emit(**preview())
+        return
     if not math.isfinite(args.interval) or args.interval <= 0:
         parser.error("interval must be finite and positive")
     if args.command in ("dry-run", "status"):
@@ -146,6 +182,10 @@ def main():
         return
     ROOT.mkdir(mode=0o700, exist_ok=True)
     db = getdb()
+    if args.command == "reconcile-fixture":
+        with lock("loop"), lock("writer"):
+            reconcile_fixture(db)
+        return
     if args.command == "stop":
         result = db.execute("update owners set stopped=1 where role='loop'")
         emit(stop_requested=bool(result.rowcount))

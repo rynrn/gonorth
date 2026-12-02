@@ -19,4 +19,18 @@ Both locks are SQLite exclusive transactions in that same directory, shared acro
 
 For the optional read-only public homepage probe install Python Playwright in a separate virtual environment and use an existing Microsoft Edge installation. Run `python verify.py --public-health`. The probe requests the homepage with JavaScript disabled. HTTP status is reported separately from a browser or transport error. The probe does not check interactive desktop or mobile flows.
 
-This implementation exercises fixture adapters only. Actual GitHub ingestion, an isolated Codex executor/manual session, independent model review and remote draft publication need separate integration and verification. Do not substitute a shell, a host Codex session or credentials for the fixture adapters. The deterministic reviewer reads only JSON via stdin in its authored implementation; its interpreter is not an OS sandbox.
+This implementation exercises fixture adapters only. The real GitHub source supports read-only preview. An isolated Codex executor/manual session, independent model review and remote draft publication still need separate integration and verification. Do not substitute a shell, a host Codex session or credentials for the fixture adapters. The deterministic reviewer reads only JSON via stdin in its authored implementation; its interpreter is not an OS sandbox.
+
+## Read the GitHub queue
+
+Run `python queue_cli.py dry-run --github` with GitHub CLI authenticated for repository and issue reads. It uses a fixed GraphQL query to github.com for rynrn/gonorth, paginates all open agent-ready issues and prints only issue numbers and decision reasons. A failed or inconsistent page invalidates the whole selection. Only this preview uses GitHub credentials. It starts no worker, reviewer or loop and writes no journal.
+
+Eligibility currently covers one predefined documentation task. It requires exactly the labels agent-ready and documentation, the title "GoNorth documentation pilot", and the two body lines "Template: pilot-heading" and "Acceptance: exact-pilot-heading". Any assignee, recorded dependency (even if closed), child issue, comment, linked open PR, connected event or cross-reference disqualifies it. Missing relationship counts disqualify it too. The result describes relationships visible to the GitHub account at query time. Unlinked work on another machine is outside its coverage. No GitHub-sourced task can execute.
+
+## Recover a simulated publication
+
+After a crash during fixture publication, run `python queue_cli.py reconcile-fixture`. It takes both locks and compares the outstanding intent with the existing simulated draft receipt, operation token and verified file contents. Exact evidence completes the journal without retrying publication. Missing, older or conflicting evidence requires offline investigation. This command only reads local publication evidence. It has no remote API adapter.
+
+## Real Codex availability
+
+The live executor and model reviewer are disabled. A host desktop session has access to local tools and files. This pilot has no verified sandbox that confines secrets, filesystem access, third-party tools and network access independently for worker and reviewer. The fixture reviewer is a trusted fixed program. No configuration flag enables an unrestricted agent.
