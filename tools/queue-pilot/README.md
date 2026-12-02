@@ -34,3 +34,9 @@ After a crash during fixture publication, run `python queue_cli.py reconcile-fix
 ## Real Codex availability
 
 The live executor and model reviewer are disabled. A host desktop session has access to local tools and files. This pilot has no verified sandbox that confines secrets, filesystem access, third-party tools and network access independently for worker and reviewer. The fixture reviewer is a trusted fixed program. No configuration flag enables an unrestricted agent.
+
+## Text-only fixture and live activation
+
+The synthetic worker receives the old heading, new heading and a fixed public sample as strings. The wrapper rejects extra fixture fields, derives the target filename from the numeric fixture ID, checks the approved baseline and exactly one occurrence, and accepts only the registered replacement. A separate deterministic process receives only the proposed unified diff on stdin. The wrapper checks the baseline again before writing and reads back the result before recording success. The loop, stop and writer locks also apply to this path.
+
+For a live text model, the official OpenAI Responses API supports a request containing only text with `tools: []`, `tool_choice: "none"` and `store: false`. The trusted caller would submit the three public strings and make a separate request containing only the diff for review. No model output would become a command or path. API authentication and possible usage charges require a separately authorized connection. This pilot makes no API requests and has no live model adapter. Before live background execution, authorize the connection and spending limit, register one real public replacement locally, then integrate the adapter and verify one isolated run through the CLI. The current start command runs fixtures exclusively.

@@ -1,5 +1,6 @@
 """Manually operated GoNorth fixture pilot. Python 3.11+."""
 import argparse
+import difflib
 import json
 import math
 import os
@@ -15,6 +16,24 @@ from pathlib import Path
 ROOT = Path.home() / ".gonorth-queue"
 SAMPLE = Path(__file__).with_name("queue.json")
 EXPECTED = "GoNorth local pilot\n"
+
+
+OLD = "GoNorth pilot"
+NEW = "GoNorth local pilot"
+PUBLIC_SAMPLE = OLD + "\n"
+
+
+def fixture_proposal(old, new, public_text):
+    """Simulated text-only model response; the caller owns all I/O."""
+    if public_text.count(old) != 1:
+        return None
+    return new
+
+
+def candidate_text(public_text, proposal):
+    if public_text != PUBLIC_SAMPLE or public_text.count(OLD) != 1 or proposal != NEW:
+        raise ValueError("text differs from locally registered replacement")
+    return public_text.replace(OLD, NEW, 1)
 
 
 def emit(**fields):
@@ -42,7 +61,8 @@ def select(path, seen):
     if any(type(n) is not int or n <= 0 for n in ids) or len(ids) != len(set(ids)):
         raise ValueError("invalid or duplicate fixture number")
     for r in sorted(rows, key=lambda item: item["number"]):
-        if (r["number"] not in seen and r.get("state") == "open"
+        if (set(r) == {"number", "state", "labels", "template", "acceptance", "dependencies", "open_pr", "assigned"}
+            and r["number"] not in seen and r.get("state") == "open"
             and set(r.get("labels", [])) == {"agent-ready", "documentation"}
             and r.get("template") == "pilot-heading"
             and r.get("acceptance") == "exact-pilot-heading"
@@ -95,36 +115,63 @@ def run_job(db, path, manual=False):
                     emit(manual="unknown fixture action")
         else:
             db.execute("insert into jobs values(?, 'plan')", (number,))
-            emit(plan="Create one local sample heading and verify its exact contents")
+            emit(mode="synthetic", plan="Replace one registered heading and review its diff")
             target = ROOT / f"fixture-{number}.txt"
             set_phase(db, number, "baseline")
             if target.exists():
                 raise RuntimeError("unexpected existing fixture")
-            for attempt in range(1, 4):
-                set_phase(db, number, "implement")
-                with target.open("x" if attempt == 1 else "w", encoding="utf8") as output:
-                    output.write(EXPECTED)
-                set_phase(db, number, "regression")
-                observed = target.read_text(encoding="utf8")
-                if observed != EXPECTED:
-                    continue
-                set_phase(db, number, "review")
-                review = subprocess.run(
-                    [sys.executable, "-I", "-S", str(Path(__file__).with_name("review.py").resolve())],
-                    input=json.dumps({"plan":"pilot-heading","baseline":"absent","observed":observed}),
-                    text=True, env={k:os.environ[k] for k in ("SystemRoot",) if k in os.environ},
-                    cwd=ROOT, timeout=15, check=False)
-                if review.returncode == 0:
+            # The wrapper creates and holds the synthetic document. Neither role
+            # receives its path. Exclusive creation rejects pre-existing links.
+            if target.resolve().parent != ROOT.resolve():
+                raise RuntimeError("fixture target outside pilot directory")
+            with target.open("x+", encoding="utf8", newline="") as document:
+                document.write(PUBLIC_SAMPLE)
+                document.flush()
+                for attempt in range(1, 4):
+                    document.seek(0)
+                    original = document.read()
+                    if original != PUBLIC_SAMPLE:
+                        raise RuntimeError("fixture baseline changed")
+                    set_phase(db, number, "implement")
+                    proposal = fixture_proposal(OLD, NEW, original)
+                    try:
+                        candidate = candidate_text(original, proposal)
+                    except ValueError:
+                        continue
+                    set_phase(db, number, "regression")
+                    if candidate != EXPECTED:
+                        continue
+                    diff = "".join(difflib.unified_diff(
+                        original.splitlines(True), candidate.splitlines(True),
+                        fromfile="before", tofile="after"))
+                    set_phase(db, number, "review")
+                    review = subprocess.run(
+                        [sys.executable, "-I", "-S", str(Path(__file__).with_name("review.py").resolve())],
+                        input=diff, text=True, env={k:os.environ[k] for k in ("SystemRoot",) if k in os.environ},
+                        cwd=ROOT, timeout=15, check=False)
+                    if review.returncode:
+                        continue
+                    document.seek(0)
+                    if document.read() != original:
+                        raise RuntimeError("fixture changed during review")
+                    document.seek(0)
+                    document.write(candidate)
+                    document.truncate()
+                    document.flush()
+                    os.fsync(document.fileno())
+                    document.seek(0)
+                    if document.read() != EXPECTED:
+                        raise RuntimeError("written fixture differs from reviewed text")
                     db.execute("insert into publication_intent values(?,?)", (number,token))
                     set_phase(db, number, "record-fixture-pr")
                     with (ROOT / f"draft-{number}.json").open("x", encoding="utf8") as receipt:
                         json.dump({"fixture":number,"draft":True,"operation":token}, receipt)
                     set_phase(db, number, "pilot-complete")
                     break
-            else:
-                set_phase(db, number, "failed")
-                db.execute("delete from owners where role='writer'")
-                raise RuntimeError("verification failed after three attempts")
+                else:
+                    set_phase(db, number, "failed")
+                    db.execute("delete from owners where role='writer'")
+                    raise RuntimeError("verification failed after three attempts")
         db.execute("delete from owners where role='writer'")
 
 

@@ -1,10 +1,10 @@
-"""Independent deterministic fixture reviewer. Only reads supplied stdin."""
-import json
+"""Independent deterministic reviewer for the registered synthetic change."""
 import sys
 
-record = json.load(sys.stdin)
-sys.exit(0 if record == {
-    "plan": "pilot-heading",
-    "baseline": "absent",
-    "observed": "GoNorth local pilot\n",
-} else 1)
+approved = """--- before
++++ after
+@@ -1 +1 @@
+-GoNorth pilot
++GoNorth local pilot
+"""
+sys.exit(0 if sys.stdin.read() == approved else 1)

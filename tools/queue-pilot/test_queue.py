@@ -132,11 +132,33 @@ class Pilot(unittest.TestCase):
 
     def test_regression_failure(self):
         script = self.src/"queue_cli.py"
-        script.write_text(script.read_text().replace("output.write(EXPECTED)", "output.write('broken')"))
+        script.write_text(script.read_text().replace("if candidate != EXPECTED:", "if True:"))
         run = self.invoke("once")
         self.assertNotEqual(run.returncode, 0)
         self.assertEqual(run.stdout.count('"phase": "regression"'), 3)
         self.assertFalse((self.state/"draft-2.json").exists())
+
+    def test_unapproved_proposal_leaves_original(self):
+        script = self.src/"queue_cli.py"
+        script.write_text(script.read_text().replace("    return new\n", "    return 'extra text'\n"))
+        run = self.invoke("once")
+        self.assertNotEqual(run.returncode, 0)
+        self.assertEqual(run.stdout.count('"phase": "implement"'), 3)
+        self.assertEqual((self.state/"fixture-2.txt").read_text(), "GoNorth pilot\n")
+        self.assertFalse((self.state/"draft-2.json").exists())
+
+    def test_unregistered_target_is_ineligible(self):
+        path = self.src/"queue.json"
+        rows = json.loads(path.read_text())
+        rows[1]["path"] = "../other.txt"
+        path.write_text(json.dumps(rows))
+        self.assertIsNone(json.loads(self.invoke("dry-run").stdout)["selected"])
+        self.assertFalse(self.state.exists())
+
+    def test_duplicate_source_text_is_rejected(self):
+        from queue_cli import candidate_text, OLD, NEW
+        with self.assertRaises(ValueError):
+            candidate_text(OLD + "\n" + OLD + "\n", NEW)
 
     def test_failed_review(self):
         (self.src/"review.py").write_text("raise SystemExit(1)")
@@ -146,7 +168,7 @@ class Pilot(unittest.TestCase):
         self.assertIn('"phase": "failed"', run.stdout)
         self.assertIsNone(json.loads(self.invoke("once").stdout)["selected"])
 
-    def test_interruption_after_write(self):
+    def test_interruption_during_review(self):
         (self.src/"review.py").write_text("import time\ntime.sleep(1)")
         proc = self.launch("once")
         while True:
