@@ -1,0 +1,189 @@
+"""Manually operated GoNorth fixture pilot. Python 3.11+."""
+import argparse
+import json
+import math
+import os
+import signal
+import sqlite3
+import subprocess
+import sys
+import time
+import uuid
+from contextlib import contextmanager
+from pathlib import Path
+
+ROOT = Path.home() / ".gonorth-queue"
+SAMPLE = Path(__file__).with_name("queue.json")
+EXPECTED = "GoNorth local pilot\n"
+
+
+def emit(**fields):
+    print(json.dumps(fields, ensure_ascii=True), flush=True)
+
+
+@contextmanager
+def lock(name):
+    # SQLite releases OS locks on process death. The journal below survives it.
+    db = sqlite3.connect(ROOT / (name + ".lock"), timeout=0)
+    try:
+        db.execute("begin exclusive")
+    except sqlite3.OperationalError:
+        db.close()
+        raise RuntimeError(name + " unavailable; inspect status") from None
+    try:
+        yield
+    finally:
+        db.close()
+
+
+def select(path, seen):
+    rows = json.loads(path.read_text(encoding="utf-8-sig"))
+    ids = [r["number"] for r in rows]
+    if any(type(n) is not int or n <= 0 for n in ids) or len(ids) != len(set(ids)):
+        raise ValueError("invalid or duplicate fixture number")
+    for r in sorted(rows, key=lambda item: item["number"]):
+        if (r["number"] not in seen and r.get("state") == "open"
+            and set(r.get("labels", [])) == {"agent-ready", "documentation"}
+            and r.get("template") == "pilot-heading"
+            and r.get("acceptance") == "exact-pilot-heading"
+            and r.get("dependencies") == [] and r.get("open_pr") is False
+            and r.get("assigned") is False):
+            return r["number"]
+
+
+def getdb():
+    db = sqlite3.connect(ROOT / "journal.sqlite", isolation_level=None)
+    db.execute("create table if not exists jobs(n integer primary key, phase text)")
+    db.execute("create table if not exists owners(role text primary key, token text, pid integer, stopped integer)")
+    return db
+
+
+def set_phase(db, number, phase):
+    db.execute("update jobs set phase=? where n=?", (phase, number))
+    emit(issue=number, phase=phase)
+
+
+def inspect(db):
+    return dict(jobs=db.execute("select * from jobs order by n").fetchall(),
+                owners=db.execute("select role,pid,stopped from owners").fetchall())
+
+
+def run_job(db, path, manual=False):
+    with lock("writer"):
+        # An interrupted manual session might still have active external writers.
+        if db.execute("select 1 from owners where role='writer'").fetchone():
+            raise RuntimeError("interrupted writer; reconcile before further writes")
+        if db.execute("select 1 from jobs where phase not in ('pilot-complete','failed')").fetchone():
+            raise RuntimeError("unfinished work; reconcile before further writes")
+        number = None if manual else select(path, dict(db.execute("select * from jobs")))
+        if number is None and not manual:
+            emit(selected=None)
+            return
+        db.execute("insert into owners values('writer',?,?,0)", (uuid.uuid4().hex, os.getpid()))
+        if manual:
+            emit(manual="fixture writer ready; enter sample to write or exit to finish")
+            for line in sys.stdin:
+                action = line.strip()
+                if action == "exit":
+                    break
+                if action == "sample":
+                    (ROOT / "manual-fixture.txt").write_text(EXPECTED, encoding="utf8")
+                    emit(manual="sample written")
+                else:
+                    emit(manual="unknown fixture action")
+        else:
+            db.execute("insert into jobs values(?, 'plan')", (number,))
+            emit(plan="Create one local sample heading and verify its exact contents")
+            target = ROOT / f"fixture-{number}.txt"
+            set_phase(db, number, "baseline")
+            if target.exists():
+                raise RuntimeError("unexpected existing fixture")
+            for attempt in range(1, 4):
+                set_phase(db, number, "implement")
+                with target.open("x" if attempt == 1 else "w", encoding="utf8") as output:
+                    output.write(EXPECTED)
+                set_phase(db, number, "regression")
+                observed = target.read_text(encoding="utf8")
+                if observed != EXPECTED:
+                    continue
+                set_phase(db, number, "review")
+                review = subprocess.run(
+                    [sys.executable, "-I", "-S", str(Path(__file__).with_name("review.py").resolve())],
+                    input=json.dumps({"plan":"pilot-heading","baseline":"absent","observed":observed}),
+                    text=True, env={k:os.environ[k] for k in ("SystemRoot",) if k in os.environ},
+                    cwd=ROOT, timeout=15, check=False)
+                if review.returncode == 0:
+                    set_phase(db, number, "record-fixture-pr")
+                    with (ROOT / f"draft-{number}.json").open("x", encoding="utf8") as receipt:
+                        json.dump({"fixture":number,"draft":True}, receipt)
+                    set_phase(db, number, "pilot-complete")
+                    break
+            else:
+                set_phase(db, number, "failed")
+                db.execute("delete from owners where role='writer'")
+                raise RuntimeError("verification failed after three attempts")
+        db.execute("delete from owners where role='writer'")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("command", choices="dry-run once start status stop manual".split())
+    parser.add_argument("--fixture", type=Path, default=SAMPLE)
+    parser.add_argument("--interval", type=float, default=3600)
+    args = parser.parse_args()
+    if not math.isfinite(args.interval) or args.interval <= 0:
+        parser.error("interval must be finite and positive")
+    if args.command in ("dry-run", "status"):
+        journal = ROOT / "journal.sqlite"
+        state = {"jobs": [], "owners": []}
+        if journal.exists():
+            with sqlite3.connect(journal.as_uri()+"?mode=ro", uri=True) as db:
+                state = inspect(db)
+        if args.command == "status":
+            emit(**state)
+        else:
+            emit(selected=select(args.fixture, dict(state["jobs"])), rule="lowest eligible fixture number")
+        return
+    ROOT.mkdir(mode=0o700, exist_ok=True)
+    db = getdb()
+    if args.command == "stop":
+        result = db.execute("update owners set stopped=1 where role='loop'")
+        emit(stop_requested=bool(result.rowcount))
+        return
+    if args.command == "once":
+        with lock("loop"):
+            run_job(db, args.fixture)
+        return
+    if args.command == "manual":
+        run_job(db, args.fixture, True)
+        return
+    with lock("loop"):
+        token = uuid.uuid4().hex
+        db.execute("insert or replace into owners values('loop',?,?,0)", (token, os.getpid()))
+        stopping = False
+        def stop(*_):
+            nonlocal stopping
+            stopping = True
+        signal.signal(signal.SIGINT, stop)
+        signal.signal(signal.SIGTERM, stop)
+        def stopped():
+            return stopping or db.execute("select stopped from owners where token=?", (token,)).fetchone()[0]
+        try:
+            while not stopped():
+                try:
+                    run_job(db, args.fixture)
+                except (OSError, ValueError, RuntimeError, sqlite3.Error) as exc:
+                    emit(deferred=type(exc).__name__, detail=str(exc) if isinstance(exc, RuntimeError) else "input or infrastructure unavailable")
+                until = time.monotonic() + args.interval
+                while not stopped() and time.monotonic() < until:
+                    time.sleep(min(.2, max(0, until-time.monotonic())))
+        finally:
+            db.execute("delete from owners where token=?", (token,))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (RuntimeError, OSError, ValueError, sqlite3.Error, subprocess.SubprocessError) as error:
+        emit(error=str(error) if isinstance(error, RuntimeError) else type(error).__name__)
+        sys.exit(1)
