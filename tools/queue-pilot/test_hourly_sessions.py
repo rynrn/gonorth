@@ -40,6 +40,35 @@ class HourlyReports(unittest.TestCase):
                 self.assertIn("uncertain", db.execute("select result from session_poll").fetchone()[0])
                 db.close()
 
+    def test_once_expected_issue(self):
+        args = ["queue", "once", "--sessions", "--expect-issue", "113"]
+        with tempfile.TemporaryDirectory() as tmp, patch.object(cli, "ROOT", Path(tmp)), patch(
+            "sys.argv", args
+        ), patch.object(cli.subprocess, "check_output") as lookup, patch(
+            "session_verification.run_reports"
+        ) as launch:
+            root = Path(tmp)
+            rows = [dict(issue=n, kind="research", public_brief="Local brief") for n in (110, 113)]
+            (root / "sessions.json").write_text(json.dumps(rows))
+            lookup.return_value = '{"number":110,"state":"OPEN"}'
+            cli.main()
+            launch.assert_not_called()
+            (root / "session-report-110.json").write_text("{}")
+            metadata = dict(number=113, state="OPEN")
+            lookup.side_effect = [
+                json.dumps(metadata), json.dumps(dict(metadata, labels=[])),
+                json.dumps(metadata), json.dumps(dict(metadata, labels=[{"name": "agent-ready"}])),
+            ]
+            cli.main()
+            launch.assert_not_called()
+            launch.return_value = [{"session": "test"}]
+            cli.main()
+            launch.assert_called_once_with(root, {113: "Local brief"}, "research", 14400)
+            self.assertEqual(lookup.call_args.args[0][-1], "number,state,labels")
+            (root / "session-report-113.json").write_text("{}")
+            cli.main()
+            self.assertEqual(launch.call_count, 1)
+
     def test_hourly_anchor_after_75_minute_task(self):
         now = 0.0
         starts = []

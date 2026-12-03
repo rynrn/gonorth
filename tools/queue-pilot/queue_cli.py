@@ -240,11 +240,30 @@ def session_decision(state, tasks):
     return {"selected": None, "state": "waiting", "skipped": skipped}
 
 
-def session_tick(db, session_timeout):
+def expected_session(state, tasks, number):
+    if number not in tasks:
+        return {"selected": None, "state": "expected issue not registered"}
+    decision = session_decision(state, tasks)
+    if decision["selected"] is None:
+        return decision
+    if decision["selected"] != number:
+        return {"selected": None, "state": "expected issue differs from queue candidate"}
+    raw = subprocess.check_output(["gh", "issue", "view", str(number), "-R", "rynrn/gonorth",
+                                   "--json", "number,state,labels"], timeout=30)
+    issue = json.loads(raw)
+    if (issue["number"] != number or issue["state"] != "OPEN"
+            or not any(label["name"] == "agent-ready" for label in issue["labels"])):
+        return {"selected": None, "state": "expected issue no longer open and agent-ready"}
+    return decision
+
+
+def session_tick(db, session_timeout, expect_issue=None):
     from session_verification import run_reports
     with lock("writer"):
         tasks = session_tasks()
-        decision = session_decision(inspect(db), tasks)
+        state = inspect(db)
+        decision = (session_decision(state, tasks) if expect_issue is None
+                    else expected_session(state, tasks, expect_issue))
         db.execute("create table if not exists session_poll(id integer primary key, observed real, result text)")
         number = decision["selected"]
         if number is not None:
@@ -269,6 +288,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("command", choices="dry-run once start start-text watch status stop manual reconcile-fixture approved-115 verify-readonly-sessions".split())
     parser.add_argument("--sessions", action="store_true", help="inspect or supervise the GitHub session queue")
+    parser.add_argument("--expect-issue", type=int, metavar="N")
     parser.add_argument("--fixture", type=Path, default=SAMPLE)
     parser.add_argument("--github", action="store_true", help="read-only GitHub preview")
     parser.add_argument("--interval", type=float)
@@ -277,6 +297,10 @@ def main():
     parser.add_argument("--session-timeout", type=int, default=SESSION_TIMEOUT_SECONDS,
                         help="Codex execution timeout in seconds (default: 14400)")
     args = parser.parse_args()
+    if args.expect_issue is not None and (
+        args.command != "once" or not args.sessions or not 0 < args.expect_issue < 2**31
+    ):
+        parser.error("--expect-issue requires once --sessions and a positive issue number below 2^31")
     if args.session_timeout <= 0:
         parser.error("--session-timeout must be positive")
     if args.interval is None:
@@ -338,11 +362,14 @@ def main():
         db.close()
         return
     if args.command == "once":
-        with lock("loop"):
-            if args.sessions:
-                session_tick(db, args.session_timeout)
-            else:
-                run_job(db, args.fixture)
+        try:
+            with lock("loop"):
+                if args.sessions:
+                    session_tick(db, args.session_timeout, args.expect_issue)
+                else:
+                    run_job(db, args.fixture)
+        finally:
+            db.close()
         return
     if args.command == "manual":
         run_job(db, args.fixture, True)

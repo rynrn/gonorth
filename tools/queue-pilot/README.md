@@ -137,3 +137,12 @@ For example, a 75-minute job skips minute 60 and the next poll starts at minute 
 Codex execution defaults to four hours; use --session-timeout SECONDS to override.
 Login, connector inventory and issue metadata calls have a 30-second limit.
 Stop drains the active session. An uncertain worker outcome retains the owner record.
+
+### One issue per scheduler invocation
+
+From the pilot branch root, substitute the issue number already checked by the scheduler:
+
+```powershell
+python -B tools/queue-pilot/queue_cli.py once --sessions --expect-issue 113
+```
+Under the writer lock the command reloads the local registry and checks that its next eligible issue matches the supplied number, has no prior session report, and is still open with the exact GitHub label `agent-ready`. Inspect the JSON result for `state` and `selected`. A mismatch skips the run. Only the registered public brief goes to Codex.
