@@ -48,3 +48,18 @@ This explicit command uses the authenticated GitHub CLI to submit the pinned REA
 replacement as a draft PR in rynrn/gonorth. It shares the loop and writer locks,
 checks the issue and base revision, and verifies the resulting commit. The fixed
 head branch identifies an existing draft on retry. The polling loop runs fixtures only.
+
+### Bounded live text queue
+
+Run `python -B tools/queue-pilot/queue_cli.py start-text --iterations 1` from the repository root.
+Each iteration checks the locally registered tasks in order and handles at most one.
+The default is one iteration and the maximum is three. Between iterations the process
+waits for `--interval` seconds. Use `stop` in another terminal to finish after the current task.
+The live registry in approved_readme.py currently contains #117. Its repo-change
+handler permits a single exact README.md substitution on the pinned main revision.
+A previous PR on its dedicated branch consumes that task, including a closed PR.
+
+A report-only entry records a README line count as JSON in the local journal.sqlite
+table text_reports, keyed by issue, with repository, revision and file. This handler
+only reads GitHub. Its delivery and repeat suppression are covered by a mocked test.
+Independent model review has not been verified. Start the bounded queue manually.
