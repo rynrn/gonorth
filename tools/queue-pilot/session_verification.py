@@ -13,7 +13,7 @@ BRIEFS = {
 }
 
 
-def verify(root):
+def run_reports(root, briefs, kind=None):
     cli = str(Path(os.environ["APPDATA"]) / "npm" / "codex.cmd")
     env = {k: v for k, v in os.environ.items() if k.upper() in {
         "APPDATA", "LOCALAPPDATA", "USERPROFILE", "SYSTEMROOT", "SYSTEMDRIVE", "COMSPEC",
@@ -39,7 +39,7 @@ def verify(root):
         if servers():
             raise RuntimeError("connectors still enabled")
         output = []
-        for number, brief in BRIEFS.items():
+        for number, brief in briefs.items():
             metadata = subprocess.check_output(["gh", "issue", "view", str(number), "-R", "rynrn/gonorth",
                                                 "--json", "number,state"], timeout=30)
             if json.loads(metadata) != {"number": number, "state": "OPEN"}:
@@ -48,7 +48,7 @@ def verify(root):
             result = call([*flags, "-a", "never", "exec", "--sandbox", "read-only", "--ignore-user-config",
                            "--skip-git-repo-check", "--json", "-m", "gpt-6.1-terra",
                            "-c", "project_doc_max_bytes=0", "-c", "web_search='disabled'", "-"],
-                          "Use only these supplied facts, without tools. Give a two-sentence report. " + brief)
+                          "Use only these supplied facts, without tools. Write a concise report distinguishing observations, inference and limitations. " + brief)
             end = datetime.now(timezone.utc).isoformat()
             events = [json.loads(line) for line in result.stdout.splitlines() if line.startswith("{")]
             errors = [e.get("message", "") for e in events if e.get("type") == "error"]
@@ -64,7 +64,19 @@ def verify(root):
                 raise RuntimeError("missing report or duplicate session")
             record = dict(issue=number, session=ids[0], started=start, ended=end, report=report)
             path = root / f"verification-{number}-{ids[0]}.json"
+            if kind:
+                path = root / f"session-report-{number}.json"
+                record.update(kind=kind, issue_url=f"https://github.com/rynrn/gonorth/issues/{number}",
+                              public_brief=brief)
             with path.open("x", encoding="utf8") as f:
                 json.dump(record, f, ensure_ascii=False, indent=2)
+                f.flush()
+                os.fsync(f.fileno())
             output.append(record)
             print(json.dumps(record), flush=True)
+
+    return output
+
+
+def verify(root):
+    run_reports(root, BRIEFS)

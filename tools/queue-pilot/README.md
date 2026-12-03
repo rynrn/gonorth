@@ -95,17 +95,37 @@ table text_reports, keyed by issue, with repository, revision and file. This han
 only reads GitHub. Its delivery and repeat suppression are covered by a mocked test.
 Independent model review has not been verified. Start the bounded queue manually.
 
-## GitHub session supervisor
+## Hourly Codex report queue
 
-See [the architecture and acceptance matrix](ARCHITECTURE.md). From the repository root
-use `python -B tools/queue-pilot/queue_cli.py start --sessions` to poll hourly.
-Use `dry-run --sessions` for the read-only decision, `once --sessions` for a
-single journaled poll, and `status` or `stop` to inspect or drain the loop.
-The existing watch command remains the public-search report worker.
+From this PR checkout on Windows, run:
 
-The supervisor currently stops at preselection. It records the last decision
-and explicitly blocks session launch. The real worker, isolated model review,
-child-process recovery and production delivery gates remain unverified.
+```powershell
+python -B tools/queue-pilot/queue_cli.py start --sessions
+```
+
+Requires Python 3.11+, authenticated gh access to rynrn/gonorth, and the npm Codex CLI
+at %APPDATA%/npm/codex.cmd logged in using ChatGPT with gpt-6.1-terra available.
+The foreground command immediately checks the local registry, then checks hourly.
+Use status or stop from another terminal, or Ctrl+C. For one bounded poll add
+--iterations 1. The queue does not start after a reboot.
+
+Create %USERPROFILE%/.gonorth-queue/sessions.json as UTF-8 JSON to register your
+own approved public inputs. An absent file is an empty queue. Example:
+
+```json
+[{"issue":113,"kind":"research","public_brief":"Our public search for one spelling returned zero matches. Explain the limits of that observation."}]
+```
+
+Use research for analysis of supplied public facts and test-analysis for interpretation
+of supplied test evidence. Include sources and dates in the brief when needed. Each open
+registered issue yields one local session-report-ISSUE.json with its issue URL, input,
+session ID, timestamps and report. The lowest eligible issue number runs first.
+GitHub supplies only number and state. Keep raw issue text and private data out of the registry.
+Dry-run with dry-run --sessions to see the selection without launching Codex.
+An interrupted launch or incomplete report retains the writer marker and status
+shows the uncertain issue. Inspect worker exit and local output before manual
+reconciliation. No automatic orphan recovery or independent model review is claimed.
+This mode has no repo or site publication path.
 
 ## Verify two fixed read-only Codex sessions on Windows
 

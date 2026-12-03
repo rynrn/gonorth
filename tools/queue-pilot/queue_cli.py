@@ -200,25 +200,68 @@ def reconcile_fixture(db):
     emit(reconciled=number)
 
 
-SESSION_GATE = "Codex worker and reviewer read isolation has not been verified on this host"
+def session_tasks():
+    path = ROOT / "sessions.json"
+    if not path.exists():
+        return {}
+    if path.stat().st_size > 65536:
+        raise ValueError("sessions.json exceeds 64 KiB")
+    rows = json.loads(path.read_text("utf-8-sig"))
+    if not isinstance(rows, list) or len(rows) > 100:
+        raise ValueError("invalid session registry")
+    tasks = {}
+    for row in rows:
+        if not isinstance(row, dict) or set(row) != {"issue", "kind", "public_brief"}:
+            raise ValueError("invalid session fields")
+        n = row["issue"]
+        if (type(n) is not int or not 0 < n < 2**31 or n in tasks
+                or row["kind"] not in ("research", "test-analysis")
+                or not isinstance(row["public_brief"], str) or not 1 <= len(row["public_brief"].strip()) <= 4000):
+            raise ValueError("invalid registered report task")
+        tasks[n] = row
+    return tasks
 
 
-def session_decision(state):
+def session_decision(state, tasks):
     if any(role == "writer" for role, *_ in state["owners"]) or any(
         phase not in ("pilot-complete", "failed") for _, phase in state["jobs"]
     ):
-        return {"selected": None, "state": "busy", "owners": state["owners"], "jobs": state["jobs"]}
-    from github_source import preview, session_reason
-    decision = preview(decide=session_reason)
-    return {**decision, "state": "waiting" if decision["selected"] is None else "blocked",
-            "launch_gate": SESSION_GATE}
+        return {"selected": None, "state": "active or uncertain; reconcile before retry"}
+    skipped = {}
+    for number in sorted(tasks):
+        if (ROOT / f"session-report-{number}.json").exists():
+            skipped[number] = "existing report"
+            continue
+        metadata = subprocess.check_output(["gh", "issue", "view", str(number), "-R", "rynrn/gonorth",
+                                            "--json", "number,state"], timeout=30)
+        if json.loads(metadata) == {"number": number, "state": "OPEN"}:
+            return {"selected": number, "state": "ready", "skipped": skipped}
+        skipped[number] = "issue not open"
+    return {"selected": None, "state": "waiting", "skipped": skipped}
 
 
 def session_tick(db):
+    from session_verification import run_reports
     with lock("writer"):
-        decision = session_decision(inspect(db))
+        tasks = session_tasks()
+        decision = session_decision(inspect(db), tasks)
         db.execute("create table if not exists session_poll(id integer primary key, observed real, result text)")
-        db.execute("insert or replace into session_poll values(1,?,?)", (time.time(), json.dumps(decision)))
+        number = decision["selected"]
+        if number is not None:
+            token = uuid.uuid4().hex
+            db.execute("begin immediate")
+            db.execute("insert into owners values('writer',?,?,0)", (token, os.getpid()))
+            pending = dict(selected=number, state="worker active or outcome uncertain")
+            db.execute("insert or replace into session_poll values(1,?,?)", (time.time(), json.dumps(pending)))
+            db.commit()
+            task = tasks[number]
+            records = run_reports(ROOT, {number: task["public_brief"]}, task["kind"])
+            decision.update(state="reported", session=records[0]["session"], report=str(ROOT / f"session-report-{number}.json"))
+            db.execute("begin immediate")
+            db.execute("delete from owners where role='writer' and token=?", (token,))
+        if decision["state"] != "active or uncertain; reconcile before retry":
+            db.execute("insert or replace into session_poll values(1,?,?)", (time.time(), json.dumps(decision)))
+            db.commit()
         emit(**decision)
 
 
@@ -229,7 +272,7 @@ def main():
     parser.add_argument("--fixture", type=Path, default=SAMPLE)
     parser.add_argument("--github", action="store_true", help="read-only GitHub preview")
     parser.add_argument("--interval", type=float)
-    parser.add_argument("--iterations", type=int, choices=range(1, 4), default=1)
+    parser.add_argument("--iterations", type=int, choices=range(1, 4))
     args = parser.parse_args()
     if args.interval is None:
         args.interval = 300 if args.command == "watch" else 3600
@@ -255,7 +298,7 @@ def main():
                     if row:
                         state["last_session_poll"] = {"time": row[0], **json.loads(row[1])}
         if args.sessions:
-            emit(**session_decision(state))
+            emit(**session_decision(state, session_tasks()))
         elif args.command == "status":
             emit(**state)
         else:
@@ -310,7 +353,7 @@ def main():
         def stopped():
             return stopping or db.execute("select stopped from owners where token=?", (token,)).fetchone()[0]
         try:
-            remaining = args.iterations
+            remaining = args.iterations if args.sessions else (args.iterations or 1)
             while not stopped():
                 if args.sessions:
                     try:
@@ -344,11 +387,16 @@ def main():
                         run_job(db, args.fixture)
                     except (OSError, ValueError, RuntimeError, sqlite3.Error) as exc:
                         emit(deferred=type(exc).__name__, detail=str(exc) if isinstance(exc, RuntimeError) else "input or infrastructure unavailable")
+                if args.sessions and remaining is not None:
+                    remaining -= 1
+                    if not remaining:
+                        break
                 until = time.monotonic() + args.interval
                 while not stopped() and time.monotonic() < until:
                     time.sleep(min(.2, max(0, until-time.monotonic())))
         finally:
             db.execute("delete from owners where token=?", (token,))
+            db.close()
 
 
 if __name__ == "__main__":
