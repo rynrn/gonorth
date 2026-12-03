@@ -1,5 +1,36 @@
 # GoNorth queue pilot
 
+## Quick start: operator queue
+
+From the checkout containing this PR, start the foreground worker:
+
+```powershell
+python -B tools/queue-pilot/queue_cli.py watch
+```
+
+It checks the operator registry every five minutes, runs one registered report at a time,
+prints the local report path or blocking reason, and waits when idle. Ctrl+C or
+`python -B tools/queue-pilot/queue_cli.py stop` in another terminal stops it after the current task.
+Use `status` to inspect loop ownership.
+
+Register tasks by saving a UTF-8 JSON array in `%USERPROFILE%\.gonorth-queue\tasks.json`.
+The directory is created on first start. Edit the array to add tasks without restarting.
+For example, this entry checks the public GoNorth search index for one place:
+
+```json
+[{"kind":"report","issue":113,"query":"עין קשתות"}]
+```
+
+Use an open, unassigned issue in rynrn/gonorth. Each issue appears once per registry.
+The report is a timestamped JSON file next to tasks.json with the issue number, query,
+source URL, result count and first page of results. A saved result consumes that
+issue/query pair on future polls. Private drafts and unindexed entries are outside its scope.
+
+A repo-text entry takes issue, kind, file ("README.md"), old and new (single-line
+strings). The watch command reports these entries as blocked pending independent
+model review. It has no GitHub or WordPress write path.
+
+
 Use Python 3.11+ and run from this directory. All commands require manual invocation.
 The fixture models a documentation change with exact acceptance, an independent deterministic reviewer and a simulated draft receipt. No GitHub token, site credentials, network or model credits are needed for the pilot.
 

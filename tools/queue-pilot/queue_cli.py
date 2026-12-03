@@ -202,12 +202,14 @@ def reconcile_fixture(db):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices="dry-run once start start-text status stop manual reconcile-fixture approved-115".split())
+    parser.add_argument("command", choices="dry-run once start start-text watch status stop manual reconcile-fixture approved-115".split())
     parser.add_argument("--fixture", type=Path, default=SAMPLE)
     parser.add_argument("--github", action="store_true", help="read-only GitHub preview")
-    parser.add_argument("--interval", type=float, default=3600)
+    parser.add_argument("--interval", type=float)
     parser.add_argument("--iterations", type=int, choices=range(1, 4), default=1)
     args = parser.parse_args()
+    if args.interval is None:
+        args.interval = 300 if args.command == "watch" else 3600
     if args.github:
         if args.command != "dry-run":
             parser.error("--github only supports dry-run")
@@ -268,7 +270,18 @@ def main():
         try:
             remaining = args.iterations
             while not stopped():
-                if args.command == "start-text":
+                if args.command == "watch":
+                    from operator_queue import poll
+                    try:
+                        with lock("writer"):
+                            if db.execute("select 1 from owners where role='writer'").fetchone() or db.execute(
+                                "select 1 from jobs where phase not in ('pilot-complete','failed')"
+                            ).fetchone():
+                                raise RuntimeError("unfinished work; inspect status")
+                            poll(ROOT, emit, stopped)
+                    except (OSError, ValueError, RuntimeError, sqlite3.Error) as exc:
+                        emit(blocked=str(exc))
+                elif args.command == "start-text":
                     from approved_readme import tick
                     with lock("writer"):
                         if db.execute("select 1 from owners where role='writer'").fetchone() or db.execute(
