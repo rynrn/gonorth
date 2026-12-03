@@ -200,9 +200,32 @@ def reconcile_fixture(db):
     emit(reconciled=number)
 
 
+SESSION_GATE = "Codex worker and reviewer read isolation has not been verified on this host"
+
+
+def session_decision(state):
+    if any(role == "writer" for role, *_ in state["owners"]) or any(
+        phase not in ("pilot-complete", "failed") for _, phase in state["jobs"]
+    ):
+        return {"selected": None, "state": "busy", "owners": state["owners"], "jobs": state["jobs"]}
+    from github_source import preview, session_reason
+    decision = preview(decide=session_reason)
+    return {**decision, "state": "waiting" if decision["selected"] is None else "blocked",
+            "launch_gate": SESSION_GATE}
+
+
+def session_tick(db):
+    with lock("writer"):
+        decision = session_decision(inspect(db))
+        db.execute("create table if not exists session_poll(id integer primary key, observed real, result text)")
+        db.execute("insert or replace into session_poll values(1,?,?)", (time.time(), json.dumps(decision)))
+        emit(**decision)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("command", choices="dry-run once start start-text watch status stop manual reconcile-fixture approved-115".split())
+    parser.add_argument("--sessions", action="store_true", help="inspect or supervise the GitHub session queue")
     parser.add_argument("--fixture", type=Path, default=SAMPLE)
     parser.add_argument("--github", action="store_true", help="read-only GitHub preview")
     parser.add_argument("--interval", type=float)
@@ -210,6 +233,8 @@ def main():
     args = parser.parse_args()
     if args.interval is None:
         args.interval = 300 if args.command == "watch" else 3600
+    if args.sessions and (args.github or args.command not in ("start", "once", "dry-run")):
+        parser.error("--sessions requires start, once or dry-run")
     if args.github:
         if args.command != "dry-run":
             parser.error("--github only supports dry-run")
@@ -225,7 +250,13 @@ def main():
         if journal.exists():
             with sqlite3.connect(journal.as_uri()+"?mode=ro", uri=True) as db:
                 state = inspect(db)
-        if args.command == "status":
+                if db.execute("select 1 from sqlite_master where name='session_poll'").fetchone():
+                    row = db.execute("select observed,result from session_poll where id=1").fetchone()
+                    if row:
+                        state["last_session_poll"] = {"time": row[0], **json.loads(row[1])}
+        if args.sessions:
+            emit(**session_decision(state))
+        elif args.command == "status":
             emit(**state)
         else:
             emit(selected=select(args.fixture, dict(state["jobs"])), rule="lowest eligible fixture number")
@@ -251,7 +282,10 @@ def main():
         return
     if args.command == "once":
         with lock("loop"):
-            run_job(db, args.fixture)
+            if args.sessions:
+                session_tick(db)
+            else:
+                run_job(db, args.fixture)
         return
     if args.command == "manual":
         run_job(db, args.fixture, True)
@@ -270,7 +304,12 @@ def main():
         try:
             remaining = args.iterations
             while not stopped():
-                if args.command == "watch":
+                if args.sessions:
+                    try:
+                        session_tick(db)
+                    except (OSError, ValueError, RuntimeError, sqlite3.Error, subprocess.SubprocessError) as exc:
+                        emit(deferred=str(exc), retry_seconds=args.interval)
+                elif args.command == "watch":
                     from operator_queue import poll
                     try:
                         with lock("writer"):

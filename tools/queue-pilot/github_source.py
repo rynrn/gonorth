@@ -55,7 +55,7 @@ def reason(row):
     return "eligible"
 
 
-def preview(read=fetch):
+def preview(read=fetch, decide=reason):
     cursor = None
     cursors = set()
     reasons = {}
@@ -72,7 +72,7 @@ def preview(read=fetch):
             number = row.get("number") if isinstance(row, dict) else None
             if type(number) is not int or number <= 0 or number in reasons:
                 raise RuntimeError("inconsistent GitHub snapshot; retry preview")
-            reasons[number] = reason(row)
+            reasons[number] = decide(row)
         if not info["hasNextPage"]:
             break
         cursor = info.get("endCursor")
@@ -81,3 +81,22 @@ def preview(read=fetch):
         cursors.add(cursor)
     return {"source":"github", "selected":min((n for n in reasons if reasons[n]=="eligible"), default=None),
             "pages":len(cursors)+1, "decisions":reasons}
+
+def session_reason(row):
+    """Preselection only. Issue text cannot grant a session or delivery capability."""
+    if row.get("state") != "OPEN":
+        return "not open"
+    labels = row.get("labels") or {}
+    names = {item.get("name") for item in labels.get("nodes", [])}
+    if len(names) != labels.get("totalCount") or "agent-ready" not in names:
+        return "incomplete labels or missing agent-ready"
+    if names - {"agent-ready", "documentation", "enhancement", "bug", "good first issue"}:
+        return "unverified label or deferred task"
+    for key in ("assignees", "blockedBy", "subIssues", "closedByPullRequestsReferences", "timelineItems"):
+        count = (row.get(key) or {}).get("totalCount")
+        if type(count) is not int or count != 0:
+            return key
+    body = row.get("body") or ""
+    if not any(line.strip().startswith("- [ ] ") for line in body.splitlines()):
+        return "missing explicit acceptance checklist"
+    return "eligible"

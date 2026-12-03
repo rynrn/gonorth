@@ -94,3 +94,15 @@ A report-only entry records a README line count as JSON in the local journal.sql
 table text_reports, keyed by issue, with repository, revision and file. This handler
 only reads GitHub. Its delivery and repeat suppression are covered by a mocked test.
 Independent model review has not been verified. Start the bounded queue manually.
+
+## GitHub session supervisor
+
+See [the architecture and acceptance matrix](ARCHITECTURE.md). From the repository root
+use `python -B tools/queue-pilot/queue_cli.py start --sessions` to poll hourly.
+Use `dry-run --sessions` for the read-only decision, `once --sessions` for a
+single journaled poll, and `status` or `stop` to inspect or drain the loop.
+The existing watch command remains the public-search report worker.
+
+The supervisor currently stops at preselection. It records the last decision
+and explicitly blocks session launch. The real worker, isolated model review,
+child-process recovery and production delivery gates remain unverified.
