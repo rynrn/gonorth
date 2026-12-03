@@ -224,7 +224,7 @@ def session_tick(db):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices="dry-run once start start-text watch status stop manual reconcile-fixture approved-115".split())
+    parser.add_argument("command", choices="dry-run once start start-text watch status stop manual reconcile-fixture approved-115 verify-readonly-sessions".split())
     parser.add_argument("--sessions", action="store_true", help="inspect or supervise the GitHub session queue")
     parser.add_argument("--fixture", type=Path, default=SAMPLE)
     parser.add_argument("--github", action="store_true", help="read-only GitHub preview")
@@ -263,6 +263,14 @@ def main():
         return
     ROOT.mkdir(mode=0o700, exist_ok=True)
     db = getdb()
+    if args.command == "verify-readonly-sessions":
+        from session_verification import verify
+        with lock("loop"), lock("writer"):
+            state = inspect(db)
+            if state["owners"] or any(phase not in ("failed", "pilot-complete") for _, phase in state["jobs"]):
+                raise RuntimeError("active or unresolved work")
+            verify(ROOT)
+        return
     if args.command == "approved-115":
         from approved_readme import run
         with lock("loop"), lock("writer"):

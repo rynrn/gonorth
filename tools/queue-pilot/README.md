@@ -106,3 +106,7 @@ The existing watch command remains the public-search report worker.
 The supervisor currently stops at preselection. It records the last decision
 and explicitly blocks session launch. The real worker, isolated model review,
 child-process recovery and production delivery gates remain unverified.
+
+## Verify two fixed read-only Codex sessions on Windows
+
+Run `python -B tools/queue-pilot/queue_cli.py verify-readonly-sessions` with the existing npm Codex CLI and ChatGPT login. This manual check holds both queue locks, checks only issue number and open state, then runs two independent sessions in an empty temporary directory with fixed public briefs. It uses the locally catalogued gpt-6.1-terra model, read-only sandbox, disabled connectors and no approvals. Reports with session IDs and UTC timestamps are saved under ~/.gonorth-queue/verification-*.json. Each explicit invocation runs a new verification. General issue execution, isolation for untrusted tasks, orphan recovery and independent review remain unverified.
