@@ -130,3 +130,10 @@ This mode has no repo or site publication path.
 ## Verify two fixed read-only Codex sessions on Windows
 
 Run `python -B tools/queue-pilot/queue_cli.py verify-readonly-sessions` with the existing npm Codex CLI and ChatGPT login. This manual check holds both queue locks, checks only issue number and open state, then runs two independent sessions in an empty temporary directory with fixed public briefs. It uses the locally catalogued gpt-6.1-terra model, read-only sandbox, disabled connectors and no approvals. Reports with session IDs and UTC timestamps are saved under ~/.gonorth-queue/verification-*.json. Each explicit invocation runs a new verification. General issue execution, isolation for untrusted tasks, orphan recovery and independent review remain unverified.
+
+Session polling is anchored to the monotonic start time. If a poll crosses a scheduled
+tick, completion logs skipped_ticks and the next scheduled offset in seconds.
+For example, a 75-minute job skips minute 60 and the next poll starts at minute 120.
+Codex execution defaults to four hours; use --session-timeout SECONDS to override.
+Login, connector inventory and issue metadata calls have a 30-second limit.
+Stop drains the active session. An uncertain worker outcome retains the owner record.

@@ -17,7 +17,8 @@ class HourlyReports(unittest.TestCase):
             def metadata(args, timeout):
                 self.assertEqual(args[-1], "number,state")
                 return json.dumps(dict(number=int(args[3]), state="OPEN"))
-            def report(destination, briefs, kind):
+            def report(destination, briefs, kind, session_timeout):
+                self.assertEqual(session_timeout, 14400)
                 number, brief = next(iter(briefs.items()))
                 self.assertEqual(brief, "Operator supplied facts.")
                 (destination / f"session-report-{number}.json").write_text("{}")
@@ -38,3 +39,47 @@ class HourlyReports(unittest.TestCase):
                 self.assertTrue(db.execute("select 1 from owners where role='writer'").fetchone())
                 self.assertIn("uncertain", db.execute("select result from session_poll").fetchone()[0])
                 db.close()
+
+    def test_hourly_anchor_after_75_minute_task(self):
+        now = 0.0
+        starts = []
+
+        def advance(seconds):
+            nonlocal now
+            now += seconds
+
+        def worker(db, timeout):
+            self.assertEqual(timeout, 7200)
+            starts.append(now)
+            if len(starts) == 1:
+                advance(75 * 60)
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(cli, "ROOT", Path(tmp)), patch.object(
+            cli, "session_tick", side_effect=worker
+        ), patch.object(cli.time, "monotonic", side_effect=lambda: now), patch.object(
+            cli.time, "sleep", side_effect=advance
+        ), patch.object(cli, "emit") as emitted, patch("sys.argv", [
+            "queue", "start", "--sessions", "--iterations", "2", "--session-timeout", "7200"
+        ]):
+            cli.main()
+        self.assertEqual(starts, [0, 7200])
+        emitted.assert_called_once_with(state="skipped", reason="poll still in progress",
+                                        skipped_ticks=1, first_skipped_offset=3600, next_tick_offset=7200)
+
+    def test_session_stop_drains_current_poll(self):
+        events = []
+        def worker(db, timeout):
+            events.append("started")
+            with patch("sys.argv", ["queue", "stop"]):
+                cli.main()
+            self.assertEqual(db.execute("select stopped from owners where role='loop'").fetchone(), (1,))
+            events.append("finished")
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(cli, "ROOT", Path(tmp)), patch.object(
+            cli, "session_tick", side_effect=worker
+        ), patch("sys.argv", ["queue", "start", "--sessions", "--iterations", "2"]):
+            cli.main()
+            self.assertEqual(events, ["started", "finished"])
+            db = cli.getdb()
+            self.assertEqual(db.execute("select count(*) from owners").fetchone(), (0,))
+            db.close()

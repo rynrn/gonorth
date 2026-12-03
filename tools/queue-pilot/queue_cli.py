@@ -240,7 +240,7 @@ def session_decision(state, tasks):
     return {"selected": None, "state": "waiting", "skipped": skipped}
 
 
-def session_tick(db):
+def session_tick(db, session_timeout):
     from session_verification import run_reports
     with lock("writer"):
         tasks = session_tasks()
@@ -255,7 +255,7 @@ def session_tick(db):
             db.execute("insert or replace into session_poll values(1,?,?)", (time.time(), json.dumps(pending)))
             db.commit()
             task = tasks[number]
-            records = run_reports(ROOT, {number: task["public_brief"]}, task["kind"])
+            records = run_reports(ROOT, {number: task["public_brief"]}, task["kind"], session_timeout)
             decision.update(state="reported", session=records[0]["session"], report=str(ROOT / f"session-report-{number}.json"))
             db.execute("begin immediate")
             db.execute("delete from owners where role='writer' and token=?", (token,))
@@ -273,7 +273,12 @@ def main():
     parser.add_argument("--github", action="store_true", help="read-only GitHub preview")
     parser.add_argument("--interval", type=float)
     parser.add_argument("--iterations", type=int, choices=range(1, 4))
+    from session_verification import SESSION_TIMEOUT_SECONDS
+    parser.add_argument("--session-timeout", type=int, default=SESSION_TIMEOUT_SECONDS,
+                        help="Codex execution timeout in seconds (default: 14400)")
     args = parser.parse_args()
+    if args.session_timeout <= 0:
+        parser.error("--session-timeout must be positive")
     if args.interval is None:
         args.interval = 300 if args.command == "watch" else 3600
     if args.sessions and (args.github or args.command not in ("start", "once", "dry-run")):
@@ -330,11 +335,12 @@ def main():
     if args.command == "stop":
         result = db.execute("update owners set stopped=1 where role='loop'")
         emit(stop_requested=bool(result.rowcount))
+        db.close()
         return
     if args.command == "once":
         with lock("loop"):
             if args.sessions:
-                session_tick(db)
+                session_tick(db, args.session_timeout)
             else:
                 run_job(db, args.fixture)
         return
@@ -354,12 +360,19 @@ def main():
             return stopping or db.execute("select stopped from owners where token=?", (token,)).fetchone()[0]
         try:
             remaining = args.iterations if args.sessions else (args.iterations or 1)
+            anchor = time.monotonic()
+            slot = 0
             while not stopped():
                 if args.sessions:
                     try:
-                        session_tick(db)
+                        session_tick(db, args.session_timeout)
                     except (OSError, ValueError, RuntimeError, sqlite3.Error, subprocess.SubprocessError) as exc:
-                        emit(deferred=str(exc), retry_seconds=args.interval)
+                        emit(deferred=str(exc))
+                    next_slot = max(slot + 1, math.floor((time.monotonic() - anchor) / args.interval) + 1)
+                    if next_slot > slot + 1:
+                        emit(state="skipped", reason="poll still in progress", skipped_ticks=next_slot-slot-1,
+                             first_skipped_offset=(slot+1)*args.interval, next_tick_offset=next_slot*args.interval)
+                    slot = next_slot
                 elif args.command == "watch":
                     from operator_queue import poll
                     try:
@@ -391,7 +404,7 @@ def main():
                     remaining -= 1
                     if not remaining:
                         break
-                until = time.monotonic() + args.interval
+                until = anchor + slot * args.interval if args.sessions else time.monotonic() + args.interval
                 while not stopped() and time.monotonic() < until:
                     time.sleep(min(.2, max(0, until-time.monotonic())))
         finally:

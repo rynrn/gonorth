@@ -7,21 +7,25 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+SESSION_TIMEOUT_SECONDS = 4 * 60 * 60
+METADATA_TIMEOUT_SECONDS = 30
+
 BRIEFS = {
     113: "A public directory search returned zero results for one spelling of a place name. Explain what this establishes and how private drafts limit certainty.",
     110: "A queue polls hourly and processes one task at a time. A task takes 75 minutes. Explain the correct action at minute 60 and the evidence to record.",
 }
 
 
-def run_reports(root, briefs, kind=None):
+def run_reports(root, briefs, kind=None, session_timeout=SESSION_TIMEOUT_SECONDS):
     cli = str(Path(os.environ["APPDATA"]) / "npm" / "codex.cmd")
     env = {k: v for k, v in os.environ.items() if k.upper() in {
         "APPDATA", "LOCALAPPDATA", "USERPROFILE", "SYSTEMROOT", "SYSTEMDRIVE", "COMSPEC",
         "PATH", "PATHEXT", "TEMP", "TMP", "PROGRAMFILES", "PROGRAMFILES(X86)"}}
     with tempfile.TemporaryDirectory() as cwd:
-        def call(args, prompt=None):
+        def call(args, prompt=None, timeout=METADATA_TIMEOUT_SECONDS):
             return subprocess.run([cli, *args], cwd=cwd, env=env, input=prompt,
-                                  capture_output=True, encoding="utf8", errors="replace", timeout=180)
+                                  capture_output=True, encoding="utf8", errors="replace", timeout=timeout,
+                                  creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
 
         auth = call(["login", "status"])
         if auth.returncode or "Logged in using ChatGPT" not in auth.stdout + auth.stderr:
@@ -41,14 +45,15 @@ def run_reports(root, briefs, kind=None):
         output = []
         for number, brief in briefs.items():
             metadata = subprocess.check_output(["gh", "issue", "view", str(number), "-R", "rynrn/gonorth",
-                                                "--json", "number,state"], timeout=30)
+                                                "--json", "number,state"], timeout=METADATA_TIMEOUT_SECONDS)
             if json.loads(metadata) != {"number": number, "state": "OPEN"}:
                 raise RuntimeError("registered issue no longer open")
             start = datetime.now(timezone.utc).isoformat()
             result = call([*flags, "-a", "never", "exec", "--sandbox", "read-only", "--ignore-user-config",
                            "--skip-git-repo-check", "--json", "-m", "gpt-6.1-terra",
                            "-c", "project_doc_max_bytes=0", "-c", "web_search='disabled'", "-"],
-                          "Use only these supplied facts, without tools. Write a concise report distinguishing observations, inference and limitations. " + brief)
+                          "Use only these supplied facts, without tools. Write a concise report distinguishing observations, inference and limitations. " + brief,
+                          timeout=session_timeout)
             end = datetime.now(timezone.utc).isoformat()
             events = [json.loads(line) for line in result.stdout.splitlines() if line.startswith("{")]
             errors = [e.get("message", "") for e in events if e.get("type") == "error"]
