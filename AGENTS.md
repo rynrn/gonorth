@@ -430,7 +430,7 @@ These rules must never be broken. Any AI agent working on this project must foll
 | # | Rule | Why |
 |---|---|---|
 | 1 | **Never modify WordPress core** (`/wp-includes/`, `/wp-admin/`) | Updates will overwrite changes |
-| 2 | **Never set listing `post_status=publish` directly** | All listings go through admin approval first (`pending`) |
+| 2 | **Create new listings as `pending` and review before publication** | After documented approval, verify the authenticated account can edit and publish the listing through the canonical interface. Require a human or an Administrator role only when explicitly required by the issue or publishing interface. |
 | 3 | **Never invent facts** in listings or articles | Addresses, coordinates, prices must be verified |
 | 4 | **Always read a file before editing** | The Edit tool requires a prior Read call |
 | 5 | **Always use `--allow-root` with WP-CLI** | Server runs as root user |
