@@ -312,6 +312,7 @@ Skills are reusable knowledge modules in `.agents/skills/{skill}/SKILL.md`. Alwa
 | `wordpress-pro` | Hooks, filters, custom PHP, security patterns | `.agents/skills/wordpress-pro/SKILL.md` |
 | `wp-listing` | Create/edit GeoDirectory listings | `.agents/skills/wp-listing/SKILL.md` |
 | `wp-content` | Hebrew articles, listing descriptions | `.agents/skills/wp-content/SKILL.md` |
+| `gonorth-issue` | Draft, open, or refine a GoNorth GitHub issue | `.agents/skills/gonorth-issue/SKILL.md` |
 | `wp-designer` | SVG icons, CSS components, visual design | `.agents/skills/wp-designer/SKILL.md` |
 | `wp-seo` | SEO audit, meta, schema, robots.txt | `.agents/skills/wp-seo/SKILL.md` |
 | `wp-security` | Security audit, .htaccess, permissions | `.agents/skills/wp-security/SKILL.md` |
