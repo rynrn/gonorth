@@ -657,3 +657,8 @@ Final acceptance review passed: risk-level minimums and a transferable handoff s
 ## SDLC Windows — 18.11.2026
 
 Added project configuration and repaired CRLF role validation. Regression reproduced before repair and passes afterward; package suite now has 95 passing tests. Real runner/model bridge exercised; final local validation receipt retained under Git common-dir. No live-site change or remote merge. [Readiness report](reports/2026-11-18-sdlc-windows-readiness.md).
+
+
+## 2026-12-08 — אדלינה בכברי
+
+רשומה 659 של אדלינה פורסמה לאחר ביקורת תוכן עצמאית. אומתו HTTP 200, תצוגת מובייל, שיוכי מסעדות והגליל, קישורי ביקור ואיור מקורי 660 עם גילוי גלוי. יעד נהיגה יתווסף אחרי אימות כניסה. [עמוד המקום](https://gonorth.co.il/places/adelina-kabri/) · [כרטיס #126](https://github.com/rynrn/gonorth/issues/126)
