@@ -130,7 +130,7 @@
 | 120 | מלון אלמא — זכרון יעקב | לינה | פורסם לאחר ביקורת מנהל — רשומה #548 ותמונה מורשית #549; קישור ממדריך הלינה #97 אומת ב־08.10.2026 | https://gonorth.co.il/places/מלון-אלמא-זכרון-יעקב/ |
 | 121 | מלון פסטורל — כפר בלום | לינה | פורסם לאחר ביקורת מנהל ותוכן — רשומה #542 ותמונה מורשית #543; קישור ממדריך הלינה #97 אומת; GPS יעד ניווט אינו כניסה מאומתת #93 | https://gonorth.co.il/places/מלון-פסטורל-כפר-בלום/ |
 | 122 | אדלינה — כברי | אוכל | ממתין | [#126](https://github.com/rynrn/gonorth/issues/126) |
-| 123 | רותס — עכו | אוכל | ממתין | [#127](https://github.com/rynrn/gonorth/issues/127) |
+| 123 | רותס — עכו | אוכל | פורסם | [דף המקום](https://gonorth.co.il/places/roots-akko/) · GeoDirectory 661 · [#127](https://github.com/rynrn/gonorth/issues/127) |
 | 124 | אורי בורי — עכו | אוכל | ממתין | [#128](https://github.com/rynrn/gonorth/issues/128) |
 | 125 | לונה ביסטרו — נצרת | אוכל | ממתין | [#129](https://github.com/rynrn/gonorth/issues/129) |
 | 126 | מסעדת בלה — בית שערים | אוכל | ממתין | [#130](https://github.com/rynrn/gonorth/issues/130) |
