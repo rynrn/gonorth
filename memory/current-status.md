@@ -654,6 +654,10 @@ Final acceptance review passed: risk-level minimums and a transferable handoff s
 
 נוספו סקיל SDLC לפרויקט ופלאגין עם בדיקות, runner, תרשים ומיזוג אוטומטי לאחר CI באישור המשתמש. [דוח](reports/2026-11-18-sdlc-skill.md).
 
+## 2026-12-08 — לימוזין ברמת ישי
+
+רשומת GeoDirectory 669 פורסמה לאחר ביקורת תוכן עצמאית. אומתו הרשומה הקנונית, HTTP 200 ותצוגת מובייל אנונימית. [דף המקום](https://gonorth.co.il/places/limousine-ramat-yishai/) · [אישור הביקורת](https://github.com/rynrn/gonorth/issues/131#issuecomment-7521146041) · [בדיקות ומקורות בכרטיס #131](https://github.com/rynrn/gonorth/issues/131).
+
 ## SDLC Windows — 18.11.2026
 
 Added project configuration and repaired CRLF role validation. Regression reproduced before repair and passes afterward; package suite now has 95 passing tests. Real runner/model bridge exercised; final local validation receipt retained under Git common-dir. No live-site change or remote merge. [Readiness report](reports/2026-11-18-sdlc-windows-readiness.md).
