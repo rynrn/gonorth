@@ -657,3 +657,7 @@ Final acceptance review passed: risk-level minimums and a transferable handoff s
 ## SDLC Windows — 18.11.2026
 
 Added project configuration and repaired CRLF role validation. Regression reproduced before repair and passes afterward; package suite now has 95 passing tests. Real runner/model bridge exercised; final local validation receipt retained under Git common-dir. No live-site change or remote merge. [Readiness report](reports/2026-11-18-sdlc-windows-readiness.md).
+
+## 2026-12-08 — מגדלנה במגדל
+
+רשומת GeoDirectory 673 פורסמה לאחר ביקורת תוכן עצמאית. אומתו הרשומה הקנונית, HTTP 200 ותצוגת מובייל אנונימית. [דף המקום](https://gonorth.co.il/places/magdalena-migdal/) · [אישור הביקורת](https://github.com/rynrn/gonorth/issues/133#issuecomment-7524705788) · [בדיקות ומקורות בכרטיס #133](https://github.com/rynrn/gonorth/issues/133).
