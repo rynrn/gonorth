@@ -137,7 +137,7 @@
 | 127 | לימוזין — רמת ישי | אוכל | ממתין | [#131](https://github.com/rynrn/gonorth/issues/131) |
 | 128 | מושבוצ — רמות | אוכל | ממתין | [#132](https://github.com/rynrn/gonorth/issues/132) |
 | 129 | מגדלנה — מגדל | אוכל | ממתין | [#133](https://github.com/rynrn/gonorth/issues/133) |
-| 130 | מרינדו עין גב — עין גב | אוכל | ממתין | [#134](https://github.com/rynrn/gonorth/issues/134) |
+| 130 | מרינדו עין גב — עין גב | אוכל | פורסם | [דף המקום](https://gonorth.co.il/places/marinado-ein-gev/) · [#134](https://github.com/rynrn/gonorth/issues/134) |
 | 131 | מיזומי — מושבת כנרת | אוכל | ממתין | [#135](https://github.com/rynrn/gonorth/issues/135) |
 | 132 | נדב קינוחים — רמת ישי | אוכל | ממתין | [#136](https://github.com/rynrn/gonorth/issues/136) |
 | 133 | קורון פטיסרי — לוחמי הגטאות | אוכל | ממתין | [#137](https://github.com/rynrn/gonorth/issues/137) |
