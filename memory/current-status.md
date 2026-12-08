@@ -2,6 +2,10 @@
 
 דוח אחרון: [יצירת משימות הביקורת ב־GitHub](reports/2026-09-26-organization-issues-created.md). תוכנית מרכזית: [#74](https://github.com/rynrn/gonorth/issues/74). דוח הביקורת: [12 הסוכנים ותקציר](reports/2026-09-26-organization-audit-2230.md). הסעיפים ההיסטוריים להלן נשמרו; המצב העדכני נוסף בסוף.
 
+## 2026-12-08 — מסעדת בלה בבית שערים
+
+רשומת GeoDirectory 667 פורסמה לאחר ביקורת תוכן עצמאית. אומתו הרשומה הקנונית, HTTP 200 ותצוגת מובייל אנונימית. [דף המקום](https://gonorth.co.il/places/bella-beit-shearim/) · [אישור הביקורת](https://github.com/rynrn/gonorth/issues/130#issuecomment-7519604677) · [בדיקות ומקורות בכרטיס #130](https://github.com/rynrn/gonorth/issues/130).
+
 ## בוצע
 
 - תיקיית memory כוללת בסיס, דוחות השוואה, החלטות, תוכניות וגיבויים של 109 מקומות.
