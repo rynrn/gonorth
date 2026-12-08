@@ -129,6 +129,26 @@
 | 119 | מלון האפנדי — עכו | לינה | פורסם לאחר ביקורת מנהל — רשומה #546 ותמונה מורשית #547; קישור ממדריך הלינה #97 אומת ב־08.10.2026 | https://gonorth.co.il/places/מלון-האפנדי-עכו/ |
 | 120 | מלון אלמא — זכרון יעקב | לינה | פורסם לאחר ביקורת מנהל — רשומה #548 ותמונה מורשית #549; קישור ממדריך הלינה #97 אומת ב־08.10.2026 | https://gonorth.co.il/places/מלון-אלמא-זכרון-יעקב/ |
 | 121 | מלון פסטורל — כפר בלום | לינה | פורסם לאחר ביקורת מנהל ותוכן — רשומה #542 ותמונה מורשית #543; קישור ממדריך הלינה #97 אומת; GPS יעד ניווט אינו כניסה מאומתת #93 | https://gonorth.co.il/places/מלון-פסטורל-כפר-בלום/ |
+| 122 | אדלינה — כברי | אוכל | ממתין | [#126](https://github.com/rynrn/gonorth/issues/126) |
+| 123 | רותס — עכו | אוכל | ממתין | [#127](https://github.com/rynrn/gonorth/issues/127) |
+| 124 | אורי בורי — עכו | אוכל | ממתין | [#128](https://github.com/rynrn/gonorth/issues/128) |
+| 125 | לונה ביסטרו — נצרת | אוכל | ממתין | [#129](https://github.com/rynrn/gonorth/issues/129) |
+| 126 | מסעדת בלה — בית שערים | אוכל | ממתין | [#130](https://github.com/rynrn/gonorth/issues/130) |
+| 127 | לימוזין — רמת ישי | אוכל | ממתין | [#131](https://github.com/rynrn/gonorth/issues/131) |
+| 128 | מושבוצ — רמות | אוכל | ממתין | [#132](https://github.com/rynrn/gonorth/issues/132) |
+| 129 | מגדלנה — מגדל | אוכל | ממתין | [#133](https://github.com/rynrn/gonorth/issues/133) |
+| 130 | מרינדו עין גב — עין גב | אוכל | ממתין | [#134](https://github.com/rynrn/gonorth/issues/134) |
+| 131 | מיזומי — מושבת כנרת | אוכל | ממתין | [#135](https://github.com/rynrn/gonorth/issues/135) |
+| 132 | נדב קינוחים — רמת ישי | אוכל | ממתין | [#136](https://github.com/rynrn/gonorth/issues/136) |
+| 133 | קורון פטיסרי — לוחמי הגטאות | אוכל | ממתין | [#137](https://github.com/rynrn/gonorth/issues/137) |
+| 134 | מלון אדמונד — ראש פינה | לינה | ממתין | [#138](https://github.com/rynrn/gonorth/issues/138) |
+| 135 | מלון מצפה הימים — ליד ראש פינה | לינה | ממתין | [#139](https://github.com/rynrn/gonorth/issues/139) |
+| 136 | מלון קיסר פרמייר — טבריה | לינה | ממתין | [#140](https://github.com/rynrn/gonorth/issues/140) |
+| 137 | מלון גלי כנרת — טבריה | לינה | ממתין | [#141](https://github.com/rynrn/gonorth/issues/141) |
+| 138 | מלון ג׳ייקוב סי לייף — נהריה | לינה | ממתין | [#142](https://github.com/rynrn/gonorth/issues/142) |
+| 139 | מלון נס עמים — נס עמים | לינה | ממתין | [#143](https://github.com/rynrn/gonorth/issues/143) |
+| 140 | מלון דן כרמל — חיפה | לינה | ממתין | [#144](https://github.com/rynrn/gonorth/issues/144) |
+| 141 | מלון בוטיק כרמלה — חיפה | לינה | ממתין | [#145](https://github.com/rynrn/gonorth/issues/145) |
 
 ---
 
