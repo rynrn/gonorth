@@ -650,6 +650,10 @@ Final acceptance review passed: risk-level minimums and a transferable handoff s
 
 המשך לבקשת הבעלים: החבילה תימסר ב־PR מענף codex/sync-project-records-2026-10-12 אל main, ללא מיזוג אוטומטי.
 
+## פרסום רותס בעכו — 08.12.2026
+
+רשומת GeoDirectory ‏661 פורסמה בקטגוריית אוכל ושתייה ובתת־קטגוריית מסעדות לאחר ביקורת תוכן עצמאית. אומתו הרשומה, HTTP 200, פרטי ביקור ותצוגת מובייל אנונימית. הדף מציג סמן מיקום ומפנה לבירור שעות והגעה מול המסעדה. [דף המקום](https://gonorth.co.il/places/roots-akko/) · [ראיות בכרטיס #127](https://github.com/rynrn/gonorth/issues/127).
+
 ## SDLC — 18.11.2026
 
 נוספו סקיל SDLC לפרויקט ופלאגין עם בדיקות, runner, תרשים ומיזוג אוטומטי לאחר CI באישור המשתמש. [דוח](reports/2026-11-18-sdlc-skill.md).
