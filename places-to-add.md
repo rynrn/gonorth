@@ -132,7 +132,7 @@
 | 122 | אדלינה — כברי | אוכל | ממתין | [#126](https://github.com/rynrn/gonorth/issues/126) |
 | 123 | רותס — עכו | אוכל | ממתין | [#127](https://github.com/rynrn/gonorth/issues/127) |
 | 124 | אורי בורי — עכו | אוכל | ממתין | [#128](https://github.com/rynrn/gonorth/issues/128) |
-| 125 | לונה ביסטרו — נצרת | אוכל | ממתין | [#129](https://github.com/rynrn/gonorth/issues/129) |
+| 125 | לונה ביסטרו — נצרת | אוכל | פורסם | [דף המקום](https://gonorth.co.il/places/luna-bistro-nazareth/) · GeoDirectory 665 · [#129](https://github.com/rynrn/gonorth/issues/129) |
 | 126 | מסעדת בלה — בית שערים | אוכל | ממתין | [#130](https://github.com/rynrn/gonorth/issues/130) |
 | 127 | לימוזין — רמת ישי | אוכל | ממתין | [#131](https://github.com/rynrn/gonorth/issues/131) |
 | 128 | מושבוצ — רמות | אוכל | ממתין | [#132](https://github.com/rynrn/gonorth/issues/132) |
