@@ -146,7 +146,7 @@
 | 136 | מלון קיסר פרמייר — טבריה | לינה | ממתין | [#140](https://github.com/rynrn/gonorth/issues/140) |
 | 137 | מלון גלי כנרת — טבריה | לינה | ממתין | [#141](https://github.com/rynrn/gonorth/issues/141) |
 | 138 | מלון ג׳ייקוב סי לייף — נהריה | לינה | ממתין | [#142](https://github.com/rynrn/gonorth/issues/142) |
-| 139 | מלון נס עמים — נס עמים | לינה | ממתין | [#143](https://github.com/rynrn/gonorth/issues/143) |
+| 139 | מלון נס עמים — נס עמים | לינה | פורסם לאחר ביקורת עצמאית — רשומה #698 | https://gonorth.co.il/places/nes-ammim-hotel/ |
 | 140 | מלון דן כרמל — חיפה | לינה | ממתין | [#144](https://github.com/rynrn/gonorth/issues/144) |
 | 141 | מלון בוטיק כרמלה — חיפה | לינה | ממתין | [#145](https://github.com/rynrn/gonorth/issues/145) |
 
