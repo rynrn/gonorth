@@ -657,3 +657,5 @@ Final acceptance review passed: risk-level minimums and a transferable handoff s
 ## SDLC Windows — 18.11.2026
 
 Added project configuration and repaired CRLF role validation. Regression reproduced before repair and passes afterward; package suite now has 95 passing tests. Real runner/model bridge exercised; final local validation receipt retained under Git common-dir. No live-site change or remote merge. [Readiness report](reports/2026-11-18-sdlc-windows-readiness.md).
+
+09.12.2026 — [מלון דן כרמל](https://gonorth.co.il/places/dan-carmel-haifa/) פורסם ברשומת GeoDirectory 700 לאחר [ביקורת עצמאית](https://github.com/rynrn/gonorth/issues/144#issuecomment-7539980631). הדף בחיפה שויך ללינה ולכרמל ועמק יזרעאל. העמוד והרשומה הציבורית החזירו HTTP 200. [כרטיס #144](https://github.com/rynrn/gonorth/issues/144).
