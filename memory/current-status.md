@@ -657,3 +657,5 @@ Final acceptance review passed: risk-level minimums and a transferable handoff s
 ## SDLC Windows — 18.11.2026
 
 Added project configuration and repaired CRLF role validation. Regression reproduced before repair and passes afterward; package suite now has 95 passing tests. Real runner/model bridge exercised; final local validation receipt retained under Git common-dir. No live-site change or remote merge. [Readiness report](reports/2026-11-18-sdlc-windows-readiness.md).
+
+09.12.2026 — [מלון נס עמים](https://gonorth.co.il/places/nes-ammim-hotel/) פורסם ברשומת GeoDirectory 698 לאחר [ביקורת עצמאית](https://github.com/rynrn/gonorth/issues/143#issuecomment-7538922659). הדף שויך ללינה ואומת בגלישה אנונימית במובייל. [כרטיס #143](https://github.com/rynrn/gonorth/issues/143).
