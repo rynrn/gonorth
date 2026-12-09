@@ -144,7 +144,7 @@
 | 134 | מלון אדמונד — ראש פינה | לינה | ממתין | [#138](https://github.com/rynrn/gonorth/issues/138) |
 | 135 | מלון מצפה הימים — ליד ראש פינה | לינה | ממתין | [#139](https://github.com/rynrn/gonorth/issues/139) |
 | 136 | מלון קיסר פרמייר — טבריה | לינה | ממתין | [#140](https://github.com/rynrn/gonorth/issues/140) |
-| 137 | מלון גלי כנרת — טבריה | לינה | ממתין | [#141](https://github.com/rynrn/gonorth/issues/141) |
+| 137 | מלון גלי כנרת — טבריה | לינה | פורסם | [דף המקום](https://gonorth.co.il/places/galei-kinneret-hotel/) · GeoDirectory 689 · [#141](https://github.com/rynrn/gonorth/issues/141) |
 | 138 | מלון ג׳ייקוב סי לייף — נהריה | לינה | ממתין | [#142](https://github.com/rynrn/gonorth/issues/142) |
 | 139 | מלון נס עמים — נס עמים | לינה | ממתין | [#143](https://github.com/rynrn/gonorth/issues/143) |
 | 140 | מלון דן כרמל — חיפה | לינה | ממתין | [#144](https://github.com/rynrn/gonorth/issues/144) |
