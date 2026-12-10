@@ -150,6 +150,7 @@
 | 140 | מלון דן כרמל — חיפה | לינה | ממתין | [#144](https://github.com/rynrn/gonorth/issues/144) |
 | 141 | מלון בוטיק כרמלה — חיפה | לינה | ממתין | [#145](https://github.com/rynrn/gonorth/issues/145) |
 | 143 | סוויטות ברטמנס — חד נס | לינה | הוסף | https://gonorth.co.il/places/bratmans-suites-had-nes/ |
+| 144 | רייזרים הכרמל — דאלית אל־כרמל | סיורים ופעילויות | הוסף | https://gonorth.co.il/places/hacarmel-rzr-daliyat-al-karmel/ |
 
 ---
 

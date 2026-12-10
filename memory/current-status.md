@@ -2,6 +2,10 @@
 
 דוח אחרון: [יצירת משימות הביקורת ב־GitHub](reports/2026-09-26-organization-issues-created.md). תוכנית מרכזית: [#74](https://github.com/rynrn/gonorth/issues/74). דוח הביקורת: [12 הסוכנים ותקציר](reports/2026-09-26-organization-audit-2230.md). הסעיפים ההיסטוריים להלן נשמרו; המצב העדכני נוסף בסוף.
 
+## 10.12.2026 — רייזרים הכרמל בדאלית אל־כרמל
+
+רשומת מקום 706 פורסמה לאחר ביקורת עצמאית ואומתה בדף הציבורי. סמן המפה מציג את כתובת העסק. את נקודת המפגש והחניה יש לתאם עם המפעיל. [דף המקום](https://gonorth.co.il/places/hacarmel-rzr-daliyat-al-karmel/) · [כרטיס #169](https://github.com/rynrn/gonorth/issues/169) · [דוח מסירה](reports/2026-12-10-issue-169-hacarmel-rzr-publication.md).
+
 ## 09.12.2026 — סוויטות ברטמנס בחד נס
 
 רשומת מקום 704 פורסמה לאחר ביקורת עצמאית ואימות הפרסום הציבורי. יעד Waze מוביל למתחם. השער להולכי רגל זוהה בתצלום רחוב, והכוונת חניה עדכנית מתקבלת מהמארחים. [דף המקום](https://gonorth.co.il/places/bratmans-suites-had-nes/) · [כרטיס #167](https://github.com/rynrn/gonorth/issues/167) · [דוח מסירה](reports/2026-12-09-issue-167-bratmans-publication.md).
