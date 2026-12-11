@@ -156,3 +156,7 @@ location ~* \.(css|js)$ {
 - [x] Updated existing #31, #46 and #70 without duplicating their scope; read back and verified all 28 issue bodies.
 - [x] Saved the issue map in memory/reports/2026-09-26-organization-issues-created.md and updated memory.
 - [ ] Website implementation remains tracked under https://github.com/rynrn/gonorth/issues/74.
+
+## 2026-12-11 — תיקוני מדריכים בגולן
+
+- [x] תיקוני מדיה ופרטי ביקור פורסמו ואומתו במדריכי [הבאולינג](https://gonorth.co.il/bowling-majdal-shams/) ו[החורף בגולן](https://gonorth.co.il/golan-attractions-winter/). [כרטיס #179](https://github.com/rynrn/gonorth/issues/179).

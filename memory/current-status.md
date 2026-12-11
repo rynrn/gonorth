@@ -657,3 +657,7 @@ Final acceptance review passed: risk-level minimums and a transferable handoff s
 ## SDLC Windows — 18.11.2026
 
 Added project configuration and repaired CRLF role validation. Regression reproduced before repair and passes afterward; package suite now has 95 passing tests. Real runner/model bridge exercised; final local validation receipt retained under Git common-dir. No live-site change or remote merge. [Readiness report](reports/2026-11-18-sdlc-windows-readiness.md).
+
+## 2026-12-11 — תיקוני מדריכי החורף בגולן והבאולינג
+
+ברשומות WordPress ‏430 ו־583 הוסרו תמונות פתיחה ושיתוף שגויות, וכן מופע נוסף של תמונת אדמית מתוך מדריך החורף. במדריך הבאולינג נוספו שם המקום, קישור לרשומה הקיימת וטלפון לתיאום ולאימות שעות. מדריך החורף מקשר ליקב בזלת הגולן בקדמת צבי ומציין סגירה בשבת ותיאום מראש. הגרסאות פורסמו אחרי ביקורת תוכן עצמאית ובדיקת שחזור. קריאה קנונית ובקשות אנונימיות עם פרופילי מובייל ודסקטופ אישרו את התיקונים, ועמוד היקב שמר על תמונתו. [כרטיס #179](https://github.com/rynrn/gonorth/issues/179).
