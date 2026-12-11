@@ -657,3 +657,8 @@ Final acceptance review passed: risk-level minimums and a transferable handoff s
 ## SDLC Windows — 18.11.2026
 
 Added project configuration and repaired CRLF role validation. Regression reproduced before repair and passes afterward; package suite now has 95 passing tests. Real runner/model bridge exercised; final local validation receipt retained under Git common-dir. No live-site change or remote merge. [Readiness report](reports/2026-11-18-sdlc-windows-readiness.md).
+
+
+## 11.12.2026 — מוזיאון בר־דוד בקיבוץ ברעם
+
+- דף המוזיאון פורסם ברשומת GeoDirectory 708 לאחר ביקורת עצמאית. בבדיקה הקנונית עברו 19 מתוך 19 בדיקות. בבדיקה האנונימית הרגילה ובבדיקה עם פרמטר עקיפת מטמון עברו 16 מתוך 16 בדיקות בכל אחת. [דף המקום](https://gonorth.co.il/places/bar-david-museum/) · [כרטיס #176](https://github.com/rynrn/gonorth/issues/176) · [ביקורת איכות](https://github.com/rynrn/gonorth/issues/176#issuecomment-7615602346)
