@@ -156,3 +156,7 @@ location ~* \.(css|js)$ {
 - [x] Updated existing #31, #46 and #70 without duplicating their scope; read back and verified all 28 issue bodies.
 - [x] Saved the issue map in memory/reports/2026-09-26-organization-issues-created.md and updated memory.
 - [ ] Website implementation remains tracked under https://github.com/rynrn/gonorth/issues/74.
+
+## עריכת מדריכים — 13.12.2026
+
+- [x] פורסמו מסלולי יום בגולן ובגליל העליון במדריך למבוגרים, ונוסף קישור חזרה ממדריך ללא הליכה. [דוח ואימות](memory/reports/2026-12-13-issue-192-adults-guide.md)
