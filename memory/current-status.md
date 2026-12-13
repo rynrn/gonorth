@@ -657,3 +657,7 @@ Final acceptance review passed: risk-level minimums and a transferable handoff s
 ## SDLC Windows — 18.11.2026
 
 Added project configuration and repaired CRLF role validation. Regression reproduced before repair and passes afterward; package suite now has 95 passing tests. Real runner/model bridge exercised; final local validation receipt retained under Git common-dir. No live-site change or remote merge. [Readiness report](reports/2026-11-18-sdlc-windows-readiness.md).
+
+## 13.12.2026 — שעות ועצירות קפה במזרח הכנרת
+
+פורסמו ואומתו שני דפי המקום ומדריך הקפה בכרטיס [#196](https://github.com/rynrn/gonorth/issues/196). קופיש מפנה למפעיל לשעות שתי העגלות. שעות שישי בקפה מוייז תוקנו ל־08:30–14:00, והשינויים 653 ו־654 סונכרנו דרך Place Facts. [דוח הפרסום והמעקב](reports/2026-12-13-issue-196-east-coffee.md).
