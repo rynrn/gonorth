@@ -657,3 +657,7 @@ Final acceptance review passed: risk-level minimums and a transferable handoff s
 ## SDLC Windows — 18.11.2026
 
 Added project configuration and repaired CRLF role validation. Regression reproduced before repair and passes afterward; package suite now has 95 passing tests. Real runner/model bridge exercised; final local validation receipt retained under Git common-dir. No live-site change or remote merge. [Readiness report](reports/2026-11-18-sdlc-windows-readiness.md).
+
+## 2026-12-13 — סוויטות בוטיק נעמי בנטועה
+
+רשומה 717 פורסמה לאחר ביקורת עצמאית ואימות קנוני וציבורי. הדף מופיע בלינה ובגליל, עם נקודת מקום מאומתת והפניה למארחים לבירור כניסה וחניה. [דף המקום](https://gonorth.co.il/places/naomi-boutique-suites-netua/) · [כרטיס #188](https://github.com/rynrn/gonorth/issues/188) · [דוח האימות](reports/2026-12-13-issue-188-naomi.md).
