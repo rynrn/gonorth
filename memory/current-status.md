@@ -657,3 +657,7 @@ Final acceptance review passed: risk-level minimums and a transferable handoff s
 ## SDLC Windows — 18.11.2026
 
 Added project configuration and repaired CRLF role validation. Regression reproduced before repair and passes afterward; package suite now has 95 passing tests. Real runner/model bridge exercised; final local validation receipt retained under Git common-dir. No live-site change or remote merge. [Readiness report](reports/2026-11-18-sdlc-windows-readiness.md).
+
+## חמת גדר — 13.12.2026
+
+עודכנו ואומתו מדריך חמת גדר ודף המקום. נוספו שעות רחצה, מחירון ורכישה, תחבורה ומידע מדויק על גישה לשרידים. זמני הרחצה בדף המקום ובנתונים המובנים תואמים את הייצוא הקנוני. בדיקת מגמה נקבעה ל־14.01.2027. [דוח מסירה](reports/2026-12-13-issue-189-hamat-gader.md) · [#189](https://github.com/rynrn/gonorth/issues/189)
