@@ -32,3 +32,37 @@ if ( mb_strlen( $long, 'UTF-8' ) > 60 || false === mb_strpos( $long, 'קריית
 }
 
 WP_CLI::success( 'SEO title formatting passed for duplicate, fallback and length cases.' );
+
+$place_id = 339;
+$flag      = '';
+$custom    = '';
+$override  = static function ( $value, $object_id, $key, $single ) use ( $place_id, &$flag, &$custom ) {
+	if ( $place_id !== $object_id || ! $single ) {
+		return $value;
+	}
+	return match ( $key ) {
+		'_gn_use_custom_seo_title' => $flag,
+		'_yoast_wpseo_title'       => $custom,
+		default                   => $value,
+	};
+};
+
+add_filter( 'get_post_metadata', $override, 10, 4 );
+try {
+	$generated = GoNorth_Place_SEO::get_place_seo_title( $place_id );
+	$custom = 'גלמפינג אורטל ברמת הגולן: אוהלים וזמינות | כיוון צפון';
+	if ( $generated !== GoNorth_Place_SEO::get_place_seo_title( $place_id ) ) {
+		WP_CLI::error( 'A stored title without an opt-in changed the generated title.' );
+	}
+	$flag = '1';
+	if ( $custom !== GoNorth_Place_SEO::get_place_seo_title( $place_id ) ) {
+		WP_CLI::error( 'An opted-in explicit title did not override the generated title.' );
+	}
+	$custom = '  ';
+	if ( $generated !== GoNorth_Place_SEO::get_place_seo_title( $place_id ) ) {
+		WP_CLI::error( 'A blank opted-in title did not fall back to the generated title.' );
+	}
+} finally {
+	remove_filter( 'get_post_metadata', $override, 10 );
+}
+WP_CLI::success( 'Place SEO title opt-in and fallback passed.' );
