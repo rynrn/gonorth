@@ -81,6 +81,17 @@ final class GoNorth_Place_SEO {
 	 * @param int $post_id Place ID.
 	 */
 	public static function get_place_seo_title( int $post_id ): string {
+		// Keep generated titles unless this place explicitly uses its editorial Yoast title.
+		if ( '1' === get_post_meta( $post_id, '_gn_use_custom_seo_title', true ) ) {
+			$custom_title = get_post_meta( $post_id, '_yoast_wpseo_title', true );
+			if ( is_string( $custom_title ) ) {
+				$custom_title = trim( wp_strip_all_tags( $custom_title ) );
+				if ( '' !== $custom_title ) {
+					return $custom_title;
+				}
+			}
+		}
+
 		$name     = html_entity_decode( get_the_title( $post_id ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		$location = self::get_place_location_label( $post_id );
 		return self::build_place_title( $name, $location );
