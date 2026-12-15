@@ -657,3 +657,7 @@ Final acceptance review passed: risk-level minimums and a transferable handoff s
 ## SDLC Windows — 18.11.2026
 
 Added project configuration and repaired CRLF role validation. Regression reproduced before repair and passes afterward; package suite now has 95 passing tests. Real runner/model bridge exercised; final local validation receipt retained under Git common-dir. No live-site change or remote merge. [Readiness report](reports/2026-11-18-sdlc-windows-readiness.md).
+
+## חוות גזית — 15.12.2026
+
+רשומה 734 פורסמה לאחר ביקורת עצמאית ואומתה ב־WordPress ובדפדפן אנונימי. [דף המקום](https://gonorth.co.il/places/gazit-ranch-avital/) · [דוח האימות](reports/2026-12-15-issue-214-gazit-ranch.md) · [כרטיס 214](https://github.com/rynrn/gonorth/issues/214)
