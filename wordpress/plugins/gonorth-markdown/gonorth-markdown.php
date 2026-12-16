@@ -1,0 +1,195 @@
+<?php
+/**
+ * Plugin Name: GoNorth Markdown
+ * Description: Opt-in Markdown representation for explicitly selected public GoNorth content.
+ * Version: 0.1.0
+ * Requires PHP: 7.4
+ */
+defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/includes/negotiation.php';
+
+add_action( 'template_redirect', 'gn_md_serve', 20 );
+
+function gn_md_serve(): void {
+	$ids = get_option( 'gonorth_markdown_post_ids', array() );
+	$method = $_SERVER['REQUEST_METHOD'] ?? '';
+	if ( ! is_array( $ids ) || ! $ids || ! in_array( $method, array( 'GET', 'HEAD' ), true )
+		|| ! is_singular( array( 'post', 'page', 'gd_place' ) ) || is_feed() || is_embed()
+		|| is_preview() || is_404() || headers_sent() ) {
+		return;
+	}
+	$post = get_queried_object();
+	if ( ! $post instanceof WP_Post || 'publish' !== $post->post_status || '' !== $post->post_password
+		|| ! in_array( $post->ID, gn_md_valid_ids( $ids ), true )
+		|| ! is_post_publicly_viewable( $post ) ) {
+		return;
+	}
+	// Append, rather than replace, existing Vary headers (e.g. Accept-Encoding).
+	header( 'Vary: Accept', false );
+	if ( is_user_logged_in() || ! gn_md_prefers_markdown( (string) ( $_SERVER['HTTP_ACCEPT'] ?? '' ) )
+		|| ! class_exists( 'DOMDocument' ) ) {
+		return;
+	}
+
+	$canonical = get_permalink( $post );
+	if ( ! $canonical ) {
+		return;
+	}
+	// Stored public editorial content only. Never render comments, account chrome,
+	// shortcodes, embeds, or authenticated/dynamic page controls.
+	if ( ! gn_md_supported_content( $post->post_content ) ) {
+		return;
+	}
+	$html = wpautop( $post->post_content );
+	$dom = new DOMDocument();
+	if ( ! $dom->loadHTML( '<html><head><meta charset="UTF-8"></head><body>' . $html . '</body></html>', LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING ) ) {
+		return;
+	}
+	$body = $dom->getElementsByTagName( 'body' )->item( 0 );
+	if ( ! $body ) {
+		return;
+	}
+	$markdown = "# " . gn_md_text( get_the_title( $post ) ) . "\n\n" . trim( gn_md_node( $body, $canonical ) );
+	if ( 'gd_place' === $post->post_type ) {
+		$markdown .= gn_md_place( (int) $post->ID );
+	}
+	$markdown .= "\n\n" . gn_md_link( 'עמוד המקור', $canonical, $canonical ) . "\n";
+	$markdown = preg_replace( "/\n{3,}/", "\n\n", $markdown );
+
+	nocache_headers();
+	header( 'Cache-Control: private, no-store, max-age=0' );
+	header( 'Content-Type: text/markdown; charset=UTF-8' );
+	header( 'X-Content-Type-Options: nosniff' );
+	if ( 'GET' === $method ) {
+		echo $markdown; // Plain Markdown, never HTML.
+	}
+	exit;
+}
+
+// Conditional or dynamic blocks/shortcodes are not safe to mirror from storage.
+function gn_md_supported_content( string $content ): bool {
+	if ( preg_match( '/\[(?:\/?)[a-zA-Z_][a-zA-Z0-9_-]*\b[^\]\n]*\]/', $content ) ) {
+		return false;
+	}
+	$allowed = array( 'core/paragraph', 'core/heading', 'core/list', 'core/list-item',
+		'core/table', 'core/quote', 'core/separator', 'core/image' );
+	$pending = parse_blocks( $content );
+	while ( $pending ) {
+		$block = array_pop( $pending );
+		if ( null === $block['blockName'] ) {
+			continue;
+		}
+		if ( ! in_array( $block['blockName'], $allowed, true )
+			|| array_diff( array_keys( $block['attrs'] ), array( 'level', 'ordered', 'start', 'reversed', 'align', 'id', 'sizeSlug', 'linkDestination', 'width', 'height', 'isStackedOnMobile', 'hasFixedLayout' ) ) ) {
+			return false;
+		}
+		foreach ( $block['innerBlocks'] as $child ) {
+			$pending[] = $child;
+		}
+	}
+	return true;
+}
+
+function gn_md_text( string $text ): string {
+	return strtr( preg_replace( '/\s+/u', ' ', $text ) ?? '', array(
+		'\\' => '\\\\', '<' => '&lt;', '>' => '&gt;', '[' => '\[', ']' => '\]',
+		'*' => '\*', '_' => '\_', '#' => '\#', '|' => '\|',
+	) );
+}
+
+function gn_md_link( string $label, string $href, string $base ): string {
+	$href = trim( $href );
+	if ( '' === $href || preg_match( '/[\x00-\x1f\x7f\\\\]/', $href ) ) {
+		return $label;
+	}
+	if ( 0 === strpos( $href, '//' ) ) {
+		$href = (string) wp_parse_url( $base, PHP_URL_SCHEME ) . ':' . $href;
+	} elseif ( '#' === $href[0] ) {
+		$href = strtok( $base, '#' ) . $href;
+	} elseif ( '?' === $href[0] ) {
+		$href = strtok( $base, '?#' ) . $href;
+	} else {
+		$href = WP_Http::make_absolute_url( $href, $base );
+	}
+	$scheme = strtolower( (string) wp_parse_url( $href, PHP_URL_SCHEME ) );
+	if ( ! in_array( $scheme, array( 'http', 'https', 'tel', 'mailto' ), true )
+		|| ( in_array( $scheme, array( 'http', 'https' ), true ) && ! wp_parse_url( $href, PHP_URL_HOST ) ) ) {
+		return $label;
+	}
+	return '[' . trim( $label ) . '](' . str_replace( array( ' ', '(', ')', '<', '>', "\r", "\n" ), array( '%20', '%28', '%29', '%3C', '%3E', '', '' ), $href ) . ')';
+}
+
+function gn_md_node( DOMNode $node, string $base ): string {
+	if ( XML_TEXT_NODE === $node->nodeType ) {
+		return gn_md_text( $node->nodeValue );
+	}
+	if ( XML_ELEMENT_NODE !== $node->nodeType ) {
+		return '';
+	}
+	$tag = strtolower( $node->nodeName );
+	if ( in_array( $tag, array( 'script', 'style', 'nav', 'footer', 'form', 'iframe', 'template', 'noscript', 'svg' ), true )
+		|| $node->hasAttribute( 'hidden' ) || 'true' === $node->getAttribute( 'aria-hidden' ) ) {
+		return '';
+	}
+	$content = '';
+	foreach ( $node->childNodes as $child ) {
+		$content .= gn_md_node( $child, $base );
+	}
+	if ( preg_match( '/^h([1-6])$/', $tag, $heading ) ) {
+		return "\n\n" . str_repeat( '#', (int) $heading[1] ) . ' ' . trim( $content ) . "\n\n";
+	}
+	switch ( $tag ) {
+		case 'a':
+			return gn_md_link( $content, $node->getAttribute( 'href' ), $base );
+		case 'br':
+			return "\n";
+		case 'li':
+			return "\n- " . trim( $content ) . "\n";
+		case 'td':
+		case 'th':
+			return trim( $content ) . ' | ';
+		case 'tr':
+			return "\n" . rtrim( $content, ' |' ) . "\n";
+		case 'p':
+		case 'div':
+		case 'section':
+		case 'article':
+		case 'ul':
+		case 'ol':
+		case 'table':
+			return "\n\n" . trim( $content ) . "\n\n";
+		default:
+			return $content;
+	}
+}
+
+function gn_md_place( int $id ): string {
+	if ( ! function_exists( 'gonorth_get_place_data' ) || ! class_exists( 'GoNorth_Place_Data' ) ) {
+		return '';
+	}
+	$data = gonorth_get_place_data( $id );
+	if ( ! is_array( $data ) ) {
+		return '';
+	}
+	$lines = array();
+	$location = GoNorth_Place_Data::format_location( $data['address'] ?? '', $data['city'] ?? '' );
+	if ( '' !== $location ) {
+		$lines[] = '- כתובת: ' . gn_md_text( $location );
+	}
+	if ( ! empty( $data['phone'] ) ) {
+		$lines[] = '- טלפון: ' . gn_md_text( (string) $data['phone'] );
+	}
+	if ( ! empty( $data['website'] ) ) {
+		$site = gn_md_link( 'אתר המקום', (string) $data['website'], get_permalink( $id ) );
+		if ( 'אתר המקום' !== $site ) {
+			$lines[] = '- ' . $site;
+		}
+	}
+	foreach ( GoNorth_Place_Data::format_business_hours( (string) ( $data['business_hours'] ?? '' ) ) as $day => $hours ) {
+		if ( is_string( $hours ) && '' !== $hours ) {
+			$lines[] = '- ' . gn_md_text( $day . ': ' . $hours );
+		}
+	}
+	return $lines ? "\n\n## פרטי ביקור\n\n" . implode( "\n", $lines ) : '';
+}

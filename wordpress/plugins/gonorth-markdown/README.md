@@ -1,0 +1,13 @@
+# GoNorth Markdown
+
+Inactive and unconfigured by default. Once the plugin is active, the WordPress option `gonorth_markdown_post_ids` is an array of approved public post IDs. An empty/deleted option disables Markdown without changing URLs. Use the WordPress option mechanism / WP-CLI JSON format for controlled updates. PHP DOM is required; if absent, the ordinary response is untouched. Explicit Markdown with positive preference opts in; ties with explicit HTML and wildcard-only requests stay HTML. The plugin reads stored public content, preserves editorial links, and only adds allowlisted public facts through the GoNorth place-data API. Pages with shortcode-like markup, unsupported Gutenberg blocks or non-allowlisted block attributes fall back to HTML. Approve only articles whose anonymous content matches the alternate representation; do not allowlist pages with theme- or plugin-specific visibility conditions.
+
+## Production gate
+
+Do not enable live until staging confirms the exact allowlisted URLs pass through WordPress: any page cache, Nginx or CDN that can answer before PHP must bypass caching **for both representations on those URLs** or explicitly honor Vary with separate keys; evict existing HTML entries for those URLs first. Markdown itself is private/no-store. Confirm anonymous HTML → Markdown → HTML, HEAD, q=0, excluded page, draft/password/login, action links, hours and disable → HTML via the real ingress. Test one guide and one real GeoDirectory fixture, and compare visible facts. Caches and GeoDirectory are not emulated by the standalone test.
+
+Rollback: clear the ID option, purge only affected URLs and verify both Accept variants return HTML. Deactivate the plugin if necessary. No Nginx, CDN, WordPress database, or site deployment changes are included in this branch.
+
+## Checks
+
+`php tests/negotiation.php` exercises negotiation decisions. Use isolated WordPress HTTP requests to validate the full response path and fixture assertions before considering rollout.
