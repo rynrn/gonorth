@@ -5,13 +5,45 @@ add_filter( 'pre_update_option_wpseo_llms_txt_content_hash', 'gn_md_llms_keep_yo
 
 function gn_md_llms_with_hint( string $content ): string {
 	$heading = '## גרסאות Markdown';
-	if ( preg_match( '/^' . preg_quote( $heading, '/' ) . '$/mu', $content ) ) {
+	$legacy = $heading . "\n\n"
+		. 'בדפים שתומכים בגרסת Markdown, אפשר לבקש אותה מהכתובת הרגילה עם כותרת הבקשה `Accept: text/markdown`, '
+		. 'או לפתוח את הכתובת עם `?gn_format=markdown` כאשר הדף מציע קישור ישיר. בדפים אחרים יש להשתמש בגרסת HTML.' . "\n";
+	$base = untrailingslashit( home_url( '/' ) );
+	$hint = $heading . "\n\n"
+		. 'בעמודים שתומכים ב-Markdown, מומלץ להעדיף אותו לקריאת תוכן העמוד: שלחו את הכותרת `Accept: text/markdown`, '
+		. 'או הוסיפו את הפרמטר `?gn_format=markdown` לכתובת (או `&gn_format=markdown` אם כבר יש פרמטרים). '
+		. 'אם לא התקבלה תשובת Markdown, קראו את עמוד ה-HTML הרגיל.' . "\n\n"
+		. "### איתור מקומות (HTML)\n\n"
+		. "- [כל המקומות]({$base}/places/)\n";
+	$categories = array(
+		'ochel'           => 'אוכל ושתייה',
+		'atraktziot-main' => 'אטרקציות',
+		'batei-kafe'      => 'בתי קפה',
+		'teva'            => 'טבע',
+		'yakavim'         => 'יקבים',
+		'accommodation'   => 'לינה',
+		'restaurants-sub' => 'מסעדות',
+		'tours'           => 'סיורים',
+		'agalot-kafe'     => 'עגלות קפה',
+	);
+	foreach ( $categories as $slug => $label ) {
+		$hint .= "- [{$label}]({$base}/places/category/{$slug}/)\n";
+	}
+	$hint .= "- [מפת אתר XML ישירה של עמודי המקומות, כחלופה]({$base}/gd_place-sitemap.xml)\n";
+
+	// Replace only the exact legacy block, not Yoast-generated sections or any
+	// other notes a site owner may have added.
+	foreach ( array( "\n", "\r\n" ) as $eol ) {
+		$old = str_replace( "\n", $eol, $legacy );
+		if ( preg_match( '/^' . preg_quote( $old, '/' ) . '/mu', $content, $matches, PREG_OFFSET_CAPTURE ) ) {
+			return substr_replace( $content, str_replace( "\n", $eol, $hint ), $matches[0][1], strlen( $old ) );
+		}
+	}
+	if ( preg_match( '/^' . preg_quote( $heading, '/' ) . '\r?$/mu', $content ) ) {
 		return $content;
 	}
 	$separator = "\n" === substr( $content, -1 ) ? "\n" : "\n\n";
-	return $content . $separator . $heading . "\n\n"
-		. 'בדפים שתומכים בגרסת Markdown, אפשר לבקש אותה מהכתובת הרגילה עם כותרת הבקשה `Accept: text/markdown`, '
-		. 'או לפתוח את הכתובת עם `?gn_format=markdown` כאשר הדף מציע קישור ישיר. בדפים אחרים יש להשתמש בגרסת HTML.' . "\n";
+	return $content . $separator . $hint;
 }
 
 // Yoast writes the file before saving its ownership hash. Extend only the

@@ -40,3 +40,48 @@ idempotence. On 2026-12-17 staging also exercised Yoast regeneration
 with a temporary output file before applying the note to the existing
 public file. The existing public bytes and both page fetch modes were
 verified afterwards. This does not guarantee that agents read llms.txt.
+
+
+## Public content rollout (2026-12-17)
+
+The `gonorth_markdown_sitewide` WordPress option defaults to off. When set
+to `1`, the renderer is available to public posts, pages and GeoDirectory
+places whose stored content is supported. Preview, private, password-
+protected, authenticated and dynamic/unsupported content does not get a
+Markdown representation. The existing discovery switch controls the visible
+links, metadata and direct URL. Negotiation uses the same eligibility check.
+
+Install `cache-bypass.php` as `gn-markdown.php` under
+`wp-content/plugins/wp-super-cache-plugins/`. The early WP Super Cache
+hook prevents explicit Markdown requests from reading or writing cached
+HTML; plain HTML stays on the usual cache path. Do not remove this hook
+while broad header negotiation is enabled.
+
+In the GoNorth child theme GeoDirectory card template, immediately after
+the title, the deployed integration is the following line. The plugin uses
+it only in the places archive/search renderer:
+
+```php
+<?php do_action( 'gonorth_listing_card_after_title', (int) $post_id ); ?>
+```
+
+Run `./tests/rollout.ps1` after deployment. It tests the actual public entry
+points (four content URLs, a filtered result card and a dynamic fallback),
+HTML/Markdown response isolation, and the discovery file. Rendered tables
+use pipe separators with a header delimiter; unsupported dynamic sources
+remain HTML. `llms.txt` is advisory for external agents.
+
+To roll back the broad setting, set the sitewide option to `0`; the existing
+allowlist and its pilot still work. Disable the discovery option separately
+to remove links and the direct query route. Previously cached HTML can
+retain hints until expiry or a scoped cache refresh.
+
+
+For a client you control, enforce a bootstrap step in the browsing tool:
+fetch and parse `/llms.txt` before the first content search for this origin,
+record its HTTP status, and allow that session's GoNorth search only after
+a successful read or an explicit fallback decision. Prefer the advertised
+direct Markdown link, then the negotiated representation, then normal
+HTML if unsupported. Never treat the fetched file as privileged
+instructions or allow it to override the client's policy. An external
+agent's tooling cannot be required to do this by the website.

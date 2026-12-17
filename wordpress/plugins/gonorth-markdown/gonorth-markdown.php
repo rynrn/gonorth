@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GoNorth Markdown
  * Description: Opt-in Markdown representation for explicitly selected public GoNorth content.
- * Version: 0.1.2
+ * Version: 0.2.0
  * Requires PHP: 7.4
  */
 defined( 'ABSPATH' ) || exit;
@@ -12,49 +12,84 @@ require_once __DIR__ . '/includes/llms.php';
 
 add_action( 'template_redirect', 'gn_md_serve', 20 );
 add_filter( 'the_content', 'gn_md_add_discovery_link', 99 );
+add_action( 'wp_head', 'gn_md_head_alternate' );
+add_action( 'gonorth_listing_card_after_title', 'gn_md_card_link' );
+
+function gn_md_eligible( WP_Post $post ): bool {
+	static $safe = array();
+	$ids = get_option( 'gonorth_markdown_post_ids', array() );
+	$sitewide = '1' === (string) get_option( 'gonorth_markdown_sitewide', '0' );
+	if ( ! in_array( $post->post_type, array( 'post', 'page', 'gd_place' ), true )
+		|| ( 'page' === $post->post_type && in_array( $post->ID, array( (int) get_option( 'page_for_posts' ), (int) get_option( 'page_on_front' ) ), true ) )
+		|| 'publish' !== $post->post_status || '' !== $post->post_password
+		|| ! is_post_publicly_viewable( $post ) || ! class_exists( 'DOMDocument' )
+		|| ( ! $sitewide && ( ! is_array( $ids ) || ! in_array( $post->ID, gn_md_valid_ids( $ids ), true ) ) ) ) {
+		return false;
+	}
+	if ( ! isset( $safe[ $post->ID ] ) ) {
+		$safe[ $post->ID ] = '' !== trim( $post->post_content ) && gn_md_supported_content( $post->post_content );
+	}
+	return $safe[ $post->ID ];
+}
 
 function gn_md_discovery_enabled( WP_Post $post ): bool {
-	$ids = get_option( 'gonorth_markdown_post_ids', array() );
-	return '1' === (string) get_option( 'gonorth_markdown_discovery', '0' )
-		&& 738 === $post->ID && 'gd_place' === $post->post_type
-		&& 'publish' === $post->post_status && '' === $post->post_password
-		&& is_array( $ids ) && in_array( $post->ID, gn_md_valid_ids( $ids ), true )
-		&& is_post_publicly_viewable( $post ) && class_exists( 'DOMDocument' );
+	return ! is_user_logged_in() && '1' === (string) get_option( 'gonorth_markdown_discovery', '0' ) && gn_md_eligible( $post );
+}
+
+function gn_md_alternate_url( WP_Post $post ): string {
+	if ( ! gn_md_discovery_enabled( $post ) ) {
+		return '';
+	}
+	$canonical = get_permalink( $post );
+	return $canonical ? add_query_arg( 'gn_format', 'markdown', $canonical ) : '';
+}
+
+function gn_md_head_alternate(): void {
+	if ( ! is_singular() || is_preview() || is_feed() || is_embed() ) {
+		return;
+	}
+	$post = get_queried_object();
+	$url = $post instanceof WP_Post ? gn_md_alternate_url( $post ) : '';
+	if ( $url ) {
+		printf( '<link rel="alternate" type="text/markdown" href="%s" />' . "\n", esc_url( $url ) );
+	}
+}
+
+function gn_md_card_link( int $post_id ): void {
+	if ( ! function_exists( 'gonorth_place_search_scope' ) || ! gonorth_place_search_scope() ) {
+		return;
+	}
+	$post = get_post( $post_id );
+	$url = $post instanceof WP_Post ? gn_md_alternate_url( $post ) : '';
+	if ( $url ) {
+		printf( '<a href="%s" class="gn-card__markdown" aria-label="גרסת Markdown לקריאה אוטומטית: %s">גרסת Markdown</a>', esc_url( $url ), esc_attr( get_the_title( $post ) ) );
+	}
 }
 
 function gn_md_add_discovery_link( string $content ): string {
 	static $added = false;
-	if ( $added || ! is_singular( 'gd_place' ) || ! in_the_loop() || ! is_main_query()
-		|| is_preview() || is_feed() || is_embed() || is_user_logged_in() ) {
+	if ( $added || ! is_singular() || ! in_the_loop() || ! is_main_query()
+		|| is_preview() || is_feed() || is_embed() ) {
 		return $content;
 	}
 	$post = get_queried_object();
-	if ( ! $post instanceof WP_Post || get_the_ID() !== $post->ID || ! gn_md_discovery_enabled( $post )
-		|| ! gn_md_supported_content( $post->post_content ) ) {
+	$url = $post instanceof WP_Post && get_the_ID() === $post->ID ? gn_md_alternate_url( $post ) : '';
+	if ( ! $url ) {
 		return $content;
 	}
-	$canonical = get_permalink( $post );
-	if ( ! $canonical ) {
-		return $content;
-	}
-	$url = add_query_arg( 'gn_format', 'markdown', $canonical );
 	$added = true;
-	return $content . '<p class="gn-markdown-discovery"><a href="' . esc_url( $url ) . '">גרסת Markdown</a></p>';
+	return '<p class="gn-markdown-discovery"><a href="' . esc_url( $url ) . '">גרסת Markdown לקריאה אוטומטית</a></p>' . $content;
 }
 
-
 function gn_md_serve(): void {
-	$ids = get_option( 'gonorth_markdown_post_ids', array() );
 	$method = $_SERVER['REQUEST_METHOD'] ?? '';
-	if ( ! is_array( $ids ) || ! $ids || ! in_array( $method, array( 'GET', 'HEAD' ), true )
+	if ( ! in_array( $method, array( 'GET', 'HEAD' ), true )
 		|| ! is_singular( array( 'post', 'page', 'gd_place' ) ) || is_feed() || is_embed()
 		|| is_preview() || is_404() || headers_sent() ) {
 		return;
 	}
 	$post = get_queried_object();
-	if ( ! $post instanceof WP_Post || 'publish' !== $post->post_status || '' !== $post->post_password
-		|| ! in_array( $post->ID, gn_md_valid_ids( $ids ), true )
-		|| ! is_post_publicly_viewable( $post ) ) {
+	if ( ! $post instanceof WP_Post || ! gn_md_eligible( $post ) ) {
 		return;
 	}
 	// Append, rather than replace, existing Vary headers (e.g. Accept-Encoding).
@@ -71,9 +106,6 @@ function gn_md_serve(): void {
 	}
 	// Stored public editorial content only. Never render comments, account chrome,
 	// shortcodes, embeds, or authenticated/dynamic page controls.
-	if ( ! gn_md_supported_content( $post->post_content ) ) {
-		return;
-	}
 	$html = wpautop( $post->post_content );
 	$dom = new DOMDocument();
 	if ( ! $dom->loadHTML( '<html><head><meta charset="UTF-8"></head><body>' . $html . '</body></html>', LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING ) ) {
@@ -168,6 +200,9 @@ function gn_md_node( DOMNode $node, string $base ): string {
 		|| $node->hasAttribute( 'hidden' ) || 'true' === $node->getAttribute( 'aria-hidden' ) ) {
 		return '';
 	}
+	if ( 'table' === $tag ) {
+		return gn_md_table( $node, $base );
+	}
 	$content = '';
 	foreach ( $node->childNodes as $child ) {
 		$content .= gn_md_node( $child, $base );
@@ -228,4 +263,45 @@ function gn_md_place( int $id ): string {
 		}
 	}
 	return $lines ? "\n\n## פרטי ביקור\n\n" . implode( "\n", $lines ) : '';
+}
+
+function gn_md_table( DOMElement $table, string $base ): string {
+	$rows = array();
+	$has_header = false;
+	$width = 0;
+	foreach ( $table->getElementsByTagName( 'tr' ) as $tr ) {
+		$cells = array();
+		foreach ( $tr->childNodes as $cell ) {
+			if ( ! $cell instanceof DOMElement || ! in_array( $cell->tagName, array( 'th', 'td' ), true ) ) {
+				continue;
+			}
+			if ( ! $rows && 'th' === $cell->tagName ) {
+				$has_header = true;
+			}
+			$text = '';
+			foreach ( $cell->childNodes as $child ) {
+				$text .= gn_md_node( $child, $base );
+			}
+			$text = trim( $text );
+			$cells[] = preg_replace( '/\s*\n\s*/', '<br>', $text );
+		}
+		if ( $cells ) {
+			$rows[] = $cells;
+			$width = max( $width, count( $cells ) );
+		}
+	}
+	if ( ! $width ) {
+		return '';
+	}
+	$line = static function ( array $cells ) use ( $width ): string {
+		return '| ' . implode( ' | ', array_pad( $cells, $width, '' ) ) . ' |';
+	};
+	$output = array(
+		$line( $has_header ? array_shift( $rows ) : array() ),
+		$line( array_fill( 0, $width, '---' ) ),
+	);
+	foreach ( $rows as $cells ) {
+		$output[] = $line( $cells );
+	}
+	return "\n\n" . implode( "\n", $output ) . "\n\n";
 }
