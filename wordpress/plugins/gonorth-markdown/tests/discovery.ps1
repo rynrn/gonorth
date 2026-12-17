@@ -12,8 +12,9 @@ if($actual.Cache -notlike '*no-store*' -or $actual.Robots -notlike '*noindex*') 
 $negotiated=Get-Response $page 'text/markdown'
 if($negotiated.Type -notlike 'text/markdown*' -or $negotiated.Body -cne $actual.Body) { throw 'Negotiated and direct Markdown differ' }
 $html=Get-Response $page
-if($html.Type -notlike 'text/html*' -or $html.Body -notmatch 'class="gn-markdown-discovery"' -or -not $html.Body.Contains($direct)) { throw 'No direct link in HTML' }
-if(($html.Body | Select-String 'class="gn-markdown-discovery"' -AllMatches).Matches.Count -ne 1) { throw 'Expected exactly one visible link' }
+if($html.Type -notlike 'text/html*' -or $html.Body -notmatch 'class="gn-footer__markdown"' -or -not $html.Body.Contains($direct)) { throw 'No direct link in HTML' }
+if($html.Body -match 'gn-markdown-discovery|gn-card__markdown' -or [regex]::Match($html.Body,'(?s)<footer\b[^>]*class="gn-footer"[^>]*>.*?</footer>').Value -notmatch 'class="gn-footer__markdown"') { throw 'Visible link is not footer-only' }
+if(($html.Body | Select-String 'class="gn-footer__markdown"' -AllMatches).Matches.Count -ne 1) { throw 'Expected exactly one visible link' }
 foreach($url in @("$Base/?gn_format=markdown","${page}?gn_format[]=markdown")) {
     $unrelated=Get-Response $url
     if($unrelated.Type -notlike 'text/html*') { throw "Unexpected Markdown for $url" }

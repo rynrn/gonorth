@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GoNorth Markdown
  * Description: Opt-in Markdown representation for explicitly selected public GoNorth content.
- * Version: 0.2.0
+ * Version: 0.2.1
  * Requires PHP: 7.4
  */
 defined( 'ABSPATH' ) || exit;
@@ -11,9 +11,8 @@ require_once __DIR__ . '/includes/negotiation.php';
 require_once __DIR__ . '/includes/llms.php';
 
 add_action( 'template_redirect', 'gn_md_serve', 20 );
-add_filter( 'the_content', 'gn_md_add_discovery_link', 99 );
 add_action( 'wp_head', 'gn_md_head_alternate' );
-add_action( 'gonorth_listing_card_after_title', 'gn_md_card_link' );
+add_action( 'gonorth_footer_links', 'gn_md_footer_link' );
 
 function gn_md_eligible( WP_Post $post ): bool {
 	static $safe = array();
@@ -44,41 +43,26 @@ function gn_md_alternate_url( WP_Post $post ): string {
 	return $canonical ? add_query_arg( 'gn_format', 'markdown', $canonical ) : '';
 }
 
-function gn_md_head_alternate(): void {
-	if ( ! is_singular() || is_preview() || is_feed() || is_embed() ) {
-		return;
+function gn_md_page_alternate_url(): string {
+	if ( ! is_singular() || is_preview() || is_feed() || is_embed() || is_404() ) {
+		return '';
 	}
 	$post = get_queried_object();
-	$url = $post instanceof WP_Post ? gn_md_alternate_url( $post ) : '';
+	return $post instanceof WP_Post ? gn_md_alternate_url( $post ) : '';
+}
+
+function gn_md_head_alternate(): void {
+	$url = gn_md_page_alternate_url();
 	if ( $url ) {
 		printf( '<link rel="alternate" type="text/markdown" href="%s" />' . "\n", esc_url( $url ) );
 	}
 }
 
-function gn_md_card_link( int $post_id ): void {
-	if ( ! function_exists( 'gonorth_place_search_scope' ) || ! gonorth_place_search_scope() ) {
-		return;
-	}
-	$post = get_post( $post_id );
-	$url = $post instanceof WP_Post ? gn_md_alternate_url( $post ) : '';
+function gn_md_footer_link(): void {
+	$url = gn_md_page_alternate_url();
 	if ( $url ) {
-		printf( '<a href="%s" class="gn-card__markdown" aria-label="גרסת Markdown לקריאה אוטומטית: %s">גרסת Markdown</a>', esc_url( $url ), esc_attr( get_the_title( $post ) ) );
+		printf( '<a href="%s" class="gn-footer__markdown">גרסת Markdown</a>' . "\n", esc_url( $url ) );
 	}
-}
-
-function gn_md_add_discovery_link( string $content ): string {
-	static $added = false;
-	if ( $added || ! is_singular() || ! in_the_loop() || ! is_main_query()
-		|| is_preview() || is_feed() || is_embed() ) {
-		return $content;
-	}
-	$post = get_queried_object();
-	$url = $post instanceof WP_Post && get_the_ID() === $post->ID ? gn_md_alternate_url( $post ) : '';
-	if ( ! $url ) {
-		return $content;
-	}
-	$added = true;
-	return '<p class="gn-markdown-discovery"><a href="' . esc_url( $url ) . '">גרסת Markdown לקריאה אוטומטית</a></p>' . $content;
 }
 
 function gn_md_serve(): void {

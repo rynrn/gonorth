@@ -14,7 +14,7 @@ Rollback: clear the ID option, purge only affected URLs and verify both Accept v
 
 ## Somek discovery experiment
 
-Post 738 is the only page eligible for the experimental visible link.
+The experiment initially enabled only post 738. See the public rollout below.
 Set the WordPress option `gonorth_markdown_discovery` to `1` to show the
 link and serve the direct `?gn_format=markdown` URL. Set it to `0` to remove
 both without changing header negotiation. The existing post-ID allowlist
@@ -57,16 +57,18 @@ hook prevents explicit Markdown requests from reading or writing cached
 HTML; plain HTML stays on the usual cache path. Do not remove this hook
 while broad header negotiation is enabled.
 
-In the GoNorth child theme GeoDirectory card template, immediately after
-the title, the deployed integration is the following line. The plugin uses
-it only in the places archive/search renderer:
+For the visible link, place this hook **once** in the existing site links
+column inside the GoNorth child theme footer. Only eligible singular
+content gets a footer link. Do not put Markdown links in result cards or
+article bodies. The machine-readable head alternate remains in place.
 
 ```php
-<?php do_action( 'gonorth_listing_card_after_title', (int) $post_id ); ?>
+<?php do_action( 'gonorth_footer_links' ); ?>
 ```
 
 Run `./tests/rollout.ps1` after deployment. It tests the actual public entry
-points (four content URLs, a filtered result card and a dynamic fallback),
+points (four content URLs, the home/blog/category/search views and a
+dynamic fallback), footer-only visible links, the head alternate,
 HTML/Markdown response isolation, and the discovery file. Rendered tables
 use pipe separators with a header delimiter; unsupported dynamic sources
 remain HTML. `llms.txt` is advisory for external agents.
