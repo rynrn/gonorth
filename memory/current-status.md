@@ -657,3 +657,5 @@ Final acceptance review passed: risk-level minimums and a transferable handoff s
 ## SDLC Windows — 18.11.2026
 
 Added project configuration and repaired CRLF role validation. Regression reproduced before repair and passes afterward; package suite now has 95 passing tests. Real runner/model bridge exercised; final local validation receipt retained under Git common-dir. No live-site change or remote merge. [Readiness report](reports/2026-11-18-sdlc-windows-readiness.md).
+
+17.12.2026 — [#226](https://github.com/rynrn/gonorth/issues/226): צימר בשדות ביבנאל פורסם כרשומה 743 לאחר אימות מקורות, ביקורת עצמאית, תיקוף ויצירה ב־pending. הדף הציבורי, מובייל והתמונה המקורית עם גילוי AI אומתו. הכניסה לרכב טרם אומתה, לכן נשמר קישור המפה והוסתר כפתור ניווט אוטומטי. שורה 151 עודכנה במסמך ההמתנה. [דף המקום](https://gonorth.co.il/places/zimmer-basadot/) · [דוח](reports/2026-12-17-zimmer-basadot-226.md)
