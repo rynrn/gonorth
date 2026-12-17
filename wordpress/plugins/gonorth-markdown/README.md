@@ -27,3 +27,16 @@ Run the public HTTP check from PowerShell with
 the direct response matched negotiated Markdown, HTML exposed exactly
 one link, unrelated pages remained HTML, and the switch worked off and on.
 This establishes discovery availability, not that an agent follows it.
+
+
+## Markdown discovery in llms.txt
+
+GoNorth appends a generic note after Yoast generates the public file.
+The hook only edits a file whose checksum matches Yoast's proposed
+ownership checksum, then returns the checksum of the appended bytes.
+No Yoast settings, link selections, or schedules are changed.
+Run `php tests/llms.php` to test preservation, generic wording and
+idempotence. On 2026-12-17 staging also exercised Yoast regeneration
+with a temporary output file before applying the note to the existing
+public file. The existing public bytes and both page fetch modes were
+verified afterwards. This does not guarantee that agents read llms.txt.

@@ -2,12 +2,13 @@
 /**
  * Plugin Name: GoNorth Markdown
  * Description: Opt-in Markdown representation for explicitly selected public GoNorth content.
- * Version: 0.1.1
+ * Version: 0.1.2
  * Requires PHP: 7.4
  */
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/includes/negotiation.php';
+require_once __DIR__ . '/includes/llms.php';
 
 add_action( 'template_redirect', 'gn_md_serve', 20 );
 add_filter( 'the_content', 'gn_md_add_discovery_link', 99 );
