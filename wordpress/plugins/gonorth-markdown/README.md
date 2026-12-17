@@ -11,3 +11,19 @@ Rollback: clear the ID option, purge only affected URLs and verify both Accept v
 ## Checks
 
 `php tests/negotiation.php` exercises negotiation decisions. Use isolated WordPress HTTP requests to validate the full response path and fixture assertions before considering rollout.
+
+## Somek discovery experiment
+
+Post 738 is the only page eligible for the experimental visible link.
+Set the WordPress option `gonorth_markdown_discovery` to `1` to show the
+link and serve the direct `?gn_format=markdown` URL. Set it to `0` to remove
+both without changing header negotiation. The existing post-ID allowlist
+still applies to both ways of requesting Markdown. The direct response
+is not indexed by supporting crawlers and uses the same renderer and
+no-store policy as the negotiated response.
+
+Run the public HTTP check from PowerShell with
+`./tests/discovery.ps1` while the experiment is enabled. On 2026-12-17,
+the direct response matched negotiated Markdown, HTML exposed exactly
+one link, unrelated pages remained HTML, and the switch worked off and on.
+This establishes discovery availability, not that an agent follows it.

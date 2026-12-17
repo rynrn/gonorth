@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GoNorth Markdown
  * Description: Opt-in Markdown representation for explicitly selected public GoNorth content.
- * Version: 0.1.0
+ * Version: 0.1.1
  * Requires PHP: 7.4
  */
 defined( 'ABSPATH' ) || exit;
@@ -10,6 +10,37 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/includes/negotiation.php';
 
 add_action( 'template_redirect', 'gn_md_serve', 20 );
+add_filter( 'the_content', 'gn_md_add_discovery_link', 99 );
+
+function gn_md_discovery_enabled( WP_Post $post ): bool {
+	$ids = get_option( 'gonorth_markdown_post_ids', array() );
+	return '1' === (string) get_option( 'gonorth_markdown_discovery', '0' )
+		&& 738 === $post->ID && 'gd_place' === $post->post_type
+		&& 'publish' === $post->post_status && '' === $post->post_password
+		&& is_array( $ids ) && in_array( $post->ID, gn_md_valid_ids( $ids ), true )
+		&& is_post_publicly_viewable( $post ) && class_exists( 'DOMDocument' );
+}
+
+function gn_md_add_discovery_link( string $content ): string {
+	static $added = false;
+	if ( $added || ! is_singular( 'gd_place' ) || ! in_the_loop() || ! is_main_query()
+		|| is_preview() || is_feed() || is_embed() || is_user_logged_in() ) {
+		return $content;
+	}
+	$post = get_queried_object();
+	if ( ! $post instanceof WP_Post || get_the_ID() !== $post->ID || ! gn_md_discovery_enabled( $post )
+		|| ! gn_md_supported_content( $post->post_content ) ) {
+		return $content;
+	}
+	$canonical = get_permalink( $post );
+	if ( ! $canonical ) {
+		return $content;
+	}
+	$url = add_query_arg( 'gn_format', 'markdown', $canonical );
+	$added = true;
+	return $content . '<p class="gn-markdown-discovery"><a href="' . esc_url( $url ) . '">גרסת Markdown</a></p>';
+}
+
 
 function gn_md_serve(): void {
 	$ids = get_option( 'gonorth_markdown_post_ids', array() );
@@ -27,7 +58,8 @@ function gn_md_serve(): void {
 	}
 	// Append, rather than replace, existing Vary headers (e.g. Accept-Encoding).
 	header( 'Vary: Accept', false );
-	if ( is_user_logged_in() || ! gn_md_prefers_markdown( (string) ( $_SERVER['HTTP_ACCEPT'] ?? '' ) )
+	$direct = 'markdown' === ( $_GET['gn_format'] ?? null ) && gn_md_discovery_enabled( $post );
+	if ( is_user_logged_in() || ( ! $direct && ! gn_md_prefers_markdown( (string) ( $_SERVER['HTTP_ACCEPT'] ?? '' ) ) )
 		|| ! class_exists( 'DOMDocument' ) ) {
 		return;
 	}
@@ -61,6 +93,9 @@ function gn_md_serve(): void {
 	header( 'Cache-Control: private, no-store, max-age=0' );
 	header( 'Content-Type: text/markdown; charset=UTF-8' );
 	header( 'X-Content-Type-Options: nosniff' );
+	if ( $direct ) {
+		header( 'X-Robots-Tag: noindex' );
+	}
 	if ( 'GET' === $method ) {
 		echo $markdown; // Plain Markdown, never HTML.
 	}
