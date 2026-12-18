@@ -129,6 +129,35 @@
 | 119 | מלון האפנדי — עכו | לינה | פורסם לאחר ביקורת מנהל — רשומה #546 ותמונה מורשית #547; קישור ממדריך הלינה #97 אומת ב־08.10.2026 | https://gonorth.co.il/places/מלון-האפנדי-עכו/ |
 | 120 | מלון אלמא — זכרון יעקב | לינה | פורסם לאחר ביקורת מנהל — רשומה #548 ותמונה מורשית #549; קישור ממדריך הלינה #97 אומת ב־08.10.2026 | https://gonorth.co.il/places/מלון-אלמא-זכרון-יעקב/ |
 | 121 | מלון פסטורל — כפר בלום | לינה | פורסם לאחר ביקורת מנהל ותוכן — רשומה #542 ותמונה מורשית #543; קישור ממדריך הלינה #97 אומת; GPS יעד ניווט אינו כניסה מאומתת #93 | https://gonorth.co.il/places/מלון-פסטורל-כפר-בלום/ |
+| 122 | אדלינה — כברי | אוכל | פורסם לאחר ביקורת עצמאית, רשומה #659 ([#126](https://github.com/rynrn/gonorth/issues/126)) | https://gonorth.co.il/places/adelina-kabri/ |
+| 123 | רותס — עכו | אוכל | פורסם | [דף המקום](https://gonorth.co.il/places/roots-akko/) · GeoDirectory 661 · [#127](https://github.com/rynrn/gonorth/issues/127) |
+| 124 | אורי בורי — עכו | אוכל | פורסם | [דף המקום](https://gonorth.co.il/places/uri-buri-akko/) · GeoDirectory 663 · [#128](https://github.com/rynrn/gonorth/issues/128) |
+| 125 | לונה ביסטרו — נצרת | אוכל | פורסם | [דף המקום](https://gonorth.co.il/places/luna-bistro-nazareth/) · GeoDirectory 665 · כרטיס 129 נמחק |
+| 126 | מסעדת בלה — בית שערים | אוכל | פורסם | [דף המקום](https://gonorth.co.il/places/bella-beit-shearim/) · GeoDirectory 667 · [#130](https://github.com/rynrn/gonorth/issues/130) |
+| 127 | לימוזין — רמת ישי | אוכל | פורסם | [דף המקום](https://gonorth.co.il/places/limousine-ramat-yishai/) · GeoDirectory 669 · [#131](https://github.com/rynrn/gonorth/issues/131) |
+| 128 | מושבוצ — רמות | אוכל | פורסם | [דף המקום](https://gonorth.co.il/places/moshbutz-ramot/) · GeoDirectory 671 · [#132](https://github.com/rynrn/gonorth/issues/132) |
+| 129 | מגדלנה — מגדל | אוכל | פורסם | [דף המקום](https://gonorth.co.il/places/magdalena-migdal/) · GeoDirectory 673 · [#133](https://github.com/rynrn/gonorth/issues/133) |
+| 130 | מרינדו עין גב — עין גב | אוכל | פורסם | [דף המקום](https://gonorth.co.il/places/marinado-ein-gev/) · [#134](https://github.com/rynrn/gonorth/issues/134) |
+| 131 | מיזומי — מושבת כנרת | אוכל | פורסם | [דף המקום](https://gonorth.co.il/places/mizumi-kinneret/) · [#135](https://github.com/rynrn/gonorth/issues/135) |
+| 132 | נדב קינוחים — רמת ישי | אוכל | פורסם | [דף המקום](https://gonorth.co.il/places/nadav-kinuhim-ramat-yishai/) · GeoDirectory 679 · [#136](https://github.com/rynrn/gonorth/issues/136) |
+| 133 | קורון פטיסרי — לוחמי הגטאות | אוכל | פורסם | [דף המקום](https://gonorth.co.il/places/couronne-patisserie-lohamei-hagetaot/) · GeoDirectory 681 · [#137](https://github.com/rynrn/gonorth/issues/137) |
+| 134 | מלון אדמונד — ראש פינה | לינה | פורסם | [דף המקום](https://gonorth.co.il/places/edmond-hotel-rosh-pina/) · GeoDirectory 683 · [#138](https://github.com/rynrn/gonorth/issues/138) |
+| 135 | מלון מצפה הימים — ליד ראש פינה | לינה | פורסם | [דף המקום](https://gonorth.co.il/places/mitzpe-hayamim-hotel/) · GeoDirectory 685 · [#139](https://github.com/rynrn/gonorth/issues/139) |
+| 136 | מלון קיסר פרמייר — טבריה | לינה | פורסם | [דף המקום](https://gonorth.co.il/places/caesar-premier-tiberias/) · GeoDirectory 687 · [#140](https://github.com/rynrn/gonorth/issues/140) |
+| 137 | מלון גלי כנרת — טבריה | לינה | פורסם | [דף המקום](https://gonorth.co.il/places/galei-kinneret-hotel/) · GeoDirectory 689 · [#141](https://github.com/rynrn/gonorth/issues/141) |
+| 138 | מלון ג׳ייקוב סי לייף — נהריה | לינה | פורסם לאחר ביקורת עצמאית — רשומה #691 | https://gonorth.co.il/places/jacob-sea-life-nahariya/ |
+| 139 | מלון נס עמים — נס עמים | לינה | פורסם לאחר ביקורת עצמאית — רשומה #698 | https://gonorth.co.il/places/nes-ammim-hotel/ |
+| 140 | מלון דן כרמל — חיפה | לינה | פורסם לאחר ביקורת עצמאית — רשומה #700 | https://gonorth.co.il/places/dan-carmel-haifa/ |
+| 141 | מלון בוטיק כרמלה — חיפה | לינה | פורסם לאחר ביקורת עצמאית — רשומה #702 | https://gonorth.co.il/places/carmella-boutique-hotel-haifa/ |
+| 143 | סוויטות ברטמנס — חד נס | לינה | הוסף | https://gonorth.co.il/places/bratmans-suites-had-nes/ |
+| 144 | רייזרים הכרמל — דאלית אל־כרמל | סיורים ופעילויות | הוסף | https://gonorth.co.il/places/hacarmel-rzr-daliyat-al-karmel/ |
+| 145 | מוזיאון בר־דוד לאמנות ויודאיקה — ברעם | אטרקציות | הוסף | https://gonorth.co.il/places/bar-david-museum/ |
+| 146 | מסעדת אנטוליה — כפר כמא | אוכל | הוסף — רשומה #715, כרטיס #183 | https://gonorth.co.il/places/anatolia-kfar-kama/ |
+| 147 | סוויטות בוטיק נעמי — נטועה | לינה | הוסף לאחר ביקורת עצמאית — רשומה #717, מדיה #718; ניווט ברכב מוסתר · כרטיס 188 נמחק | https://gonorth.co.il/places/naomi-boutique-suites-netua/ |
+| 148 | חוות גזית — מושב אביטל | סיורים ופעילויות | הוסף | https://gonorth.co.il/places/gazit-ranch-avital/ |
+| 149 | משק לוי — שעל | אטרקציות | הוסף | https://gonorth.co.il/places/meshek-levy-shaal/ |
+| 150 | יקב סומק — זכרון יעקב | אוכל | הוסף | https://gonorth.co.il/places/somek-winery/ |
+| 151 | צימר בשדות — יבנאל | לינה | הוסף | https://gonorth.co.il/places/zimmer-basadot/ |
 
 ---
 

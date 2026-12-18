@@ -666,3 +666,89 @@ Added project configuration and repaired CRLF role validation. Regression reprod
 ## 15.12.2026 — התאוששות תפיסות בתור GoNorth
 
 [#216](https://github.com/rynrn/gonorth/issues/216) מוסיף כלי החלטה מקומי ובדיקות דמה לנעילה ולשחרור תפיסות. [נוהל המעבר](../docs/gonorth-queue-recovery.md) מתאר את עדכון התזמון הקיים ואת תיעוד הריצה הראשונה. [דוח הבדיקה](reports/2026-12-15-issue-216-queue-recovery.md). אימות התזמון ממתין למיזוג ולהטמעה.
+
+## 2026-12-08 — אדלינה בכברי
+
+רשומה 659 של אדלינה פורסמה לאחר ביקורת תוכן עצמאית. אומתו HTTP 200, תצוגת מובייל, שיוכי מסעדות והגליל, קישורי ביקור ואיור מקורי 660 עם גילוי גלוי. יעד נהיגה יתווסף אחרי אימות כניסה. [עמוד המקום](https://gonorth.co.il/places/adelina-kabri/) · [כרטיס #126](https://github.com/rynrn/gonorth/issues/126)
+
+## פרסום רותס בעכו — 08.12.2026
+
+רשומת GeoDirectory ‏661 פורסמה בקטגוריית אוכל ושתייה ובתת־קטגוריית מסעדות לאחר ביקורת תוכן עצמאית. אומתו הרשומה, HTTP 200, פרטי ביקור ותצוגת מובייל אנונימית. הדף מציג סמן מיקום ומפנה לבירור שעות והגעה מול המסעדה. [דף המקום](https://gonorth.co.il/places/roots-akko/) · [ראיות בכרטיס #127](https://github.com/rynrn/gonorth/issues/127).
+
+## 2026-12-08 — פרסום אורי בורי בעכו
+
+רשומת GeoDirectory 663 של מסעדת אורי בורי פורסמה לאחר ביקורת תוכן עצמאית. אומתו הרשומה הקנונית, HTTP 200 ותצוגת מובייל אנונימית. [דף המקום](https://gonorth.co.il/places/uri-buri-akko/) · [בדיקות ומקורות בכרטיס #128](https://github.com/rynrn/gonorth/issues/128).
+
+## 2026-12-08 — פרסום לונה ביסטרו בנצרת
+
+רשומת GeoDirectory 665 פורסמה לאחר ביקורת תוכן עצמאית. אומתו הרשומה הקנונית, HTTP 200 ותצוגת מובייל אנונימית. [דף המקום](https://gonorth.co.il/places/luna-bistro-nazareth/) · כרטיס 129 נמחק. תיעוד הביקורת והבדיקות המקוריות אינו זמין.
+
+## 2026-12-08 — מסעדת בלה בבית שערים
+
+רשומת GeoDirectory 667 פורסמה לאחר ביקורת תוכן עצמאית. אומתו הרשומה הקנונית, HTTP 200 ותצוגת מובייל אנונימית. [דף המקום](https://gonorth.co.il/places/bella-beit-shearim/) · [אישור הביקורת](https://github.com/rynrn/gonorth/issues/130#issuecomment-7519604677) · [בדיקות ומקורות בכרטיס #130](https://github.com/rynrn/gonorth/issues/130).
+
+## 2026-12-08 — לימוזין ברמת ישי
+
+רשומת GeoDirectory 669 פורסמה לאחר ביקורת תוכן עצמאית. אומתו הרשומה הקנונית, HTTP 200 ותצוגת מובייל אנונימית. [דף המקום](https://gonorth.co.il/places/limousine-ramat-yishai/) · [אישור הביקורת](https://github.com/rynrn/gonorth/issues/131#issuecomment-7521146041) · [בדיקות ומקורות בכרטיס #131](https://github.com/rynrn/gonorth/issues/131).
+
+## 2026-12-08 — מושבוצ ברמות
+
+רשומת GeoDirectory 671 פורסמה לאחר ביקורת תוכן עצמאית. אומתו הרשומה הקנונית, HTTP 200 ותצוגת מובייל אנונימית. [דף המקום](https://gonorth.co.il/places/moshbutz-ramot/) · [אישור הביקורת](https://github.com/rynrn/gonorth/issues/132#issuecomment-7522813273) · [בדיקות ומקורות בכרטיס #132](https://github.com/rynrn/gonorth/issues/132).
+
+## 2026-12-08 — מגדלנה במגדל
+
+רשומת GeoDirectory 673 פורסמה לאחר ביקורת תוכן עצמאית. אומתו הרשומה הקנונית, HTTP 200 ותצוגת מובייל אנונימית. [דף המקום](https://gonorth.co.il/places/magdalena-migdal/) · [אישור הביקורת](https://github.com/rynrn/gonorth/issues/133#issuecomment-7524705788) · [בדיקות ומקורות בכרטיס #133](https://github.com/rynrn/gonorth/issues/133).
+
+## 2026-12-08 — נדב קינוחים ברמת ישי
+
+פורסמה רשומת GeoDirectory 679 לאחר ביקורת עצמאית. אומתו הרשומה הקנונית ודף המקום בגלישה אנונימית. [#136](https://github.com/rynrn/gonorth/issues/136) · [דף המקום](https://gonorth.co.il/places/nadav-kinuhim-ramat-yishai/) · [בדיקות הפרסום](https://github.com/rynrn/gonorth/issues/136#issuecomment-7529804207)
+
+09.12.2026 — [מלון אדמונד בראש פינה](https://gonorth.co.il/places/edmond-hotel-rosh-pina/) פורסם ברשומת GeoDirectory 683 לאחר [ביקורת עצמאית](https://github.com/rynrn/gonorth/issues/138#issuecomment-7532853846). הדף שויך ללינה ואומת בגלישה אנונימית. [כרטיס #138](https://github.com/rynrn/gonorth/issues/138).
+
+09.12.2026 — [מלון מצפה הימים ליד ראש פינה](https://gonorth.co.il/places/mitzpe-hayamim-hotel/) פורסם ברשומת GeoDirectory 685 לאחר [ביקורת עצמאית](https://github.com/rynrn/gonorth/issues/139#issuecomment-7534174382). הדף שויך ללינה ואומת בגלישה אנונימית. [כרטיס #139](https://github.com/rynrn/gonorth/issues/139).
+
+09.12.2026 — [מלון קיסר פרמייר בטבריה](https://gonorth.co.il/places/caesar-premier-tiberias/) פורסם ברשומת GeoDirectory 687 לאחר [ביקורת עצמאית](https://github.com/rynrn/gonorth/issues/140#issuecomment-7535328728). הדף שויך ללינה ואומת בגלישה אנונימית. [כרטיס #140](https://github.com/rynrn/gonorth/issues/140).
+
+09.12.2026 — [מלון גלי כנרת בטבריה](https://gonorth.co.il/places/galei-kinneret-hotel/) פורסם ברשומת GeoDirectory 689 לאחר [ביקורת עצמאית](https://github.com/rynrn/gonorth/issues/141#issuecomment-7536699947). הדף שויך ללינה ואומת בגלישה אנונימית. [כרטיס #141](https://github.com/rynrn/gonorth/issues/141).
+
+09.12.2026 — [מלון ג׳ייקוב סי לייף בנהריה](https://gonorth.co.il/places/jacob-sea-life-nahariya/) פורסם ברשומת GeoDirectory 691 לאחר [ביקורת עצמאית](https://github.com/rynrn/gonorth/issues/142#issuecomment-7537807964). הדף שויך ללינה ואומת בגלישה אנונימית. [כרטיס #142](https://github.com/rynrn/gonorth/issues/142).
+
+09.12.2026 — [מלון נס עמים](https://gonorth.co.il/places/nes-ammim-hotel/) פורסם ברשומת GeoDirectory 698 לאחר [ביקורת עצמאית](https://github.com/rynrn/gonorth/issues/143#issuecomment-7538922659). הדף שויך ללינה ואומת בגלישה אנונימית במובייל. [כרטיס #143](https://github.com/rynrn/gonorth/issues/143).
+
+09.12.2026 — [מלון דן כרמל](https://gonorth.co.il/places/dan-carmel-haifa/) פורסם ברשומת GeoDirectory 700 לאחר [ביקורת עצמאית](https://github.com/rynrn/gonorth/issues/144#issuecomment-7539980631). הדף בחיפה שויך ללינה ולכרמל ועמק יזרעאל. העמוד והרשומה הציבורית החזירו HTTP 200. [כרטיס #144](https://github.com/rynrn/gonorth/issues/144).
+
+09.12.2026 — [מלון בוטיק כרמלה](https://gonorth.co.il/places/carmella-boutique-hotel-haifa/) פורסם ברשומת GeoDirectory 702 לאחר [ביקורת עצמאית](https://github.com/rynrn/gonorth/issues/145#issuecomment-7540959530). המלון בחיפה שויך ללינה ולכרמל ועמק יזרעאל. העמוד הציבורי החזיר HTTP 200. [כרטיס #145](https://github.com/rynrn/gonorth/issues/145).
+
+## 09.12.2026 — סוויטות ברטמנס בחד נס
+
+רשומת מקום 704 פורסמה לאחר ביקורת עצמאית ואימות הפרסום הציבורי. יעד Waze מוביל למתחם. השער להולכי רגל זוהה בתצלום רחוב, והכוונת חניה עדכנית מתקבלת מהמארחים. [דף המקום](https://gonorth.co.il/places/bratmans-suites-had-nes/) · כרטיס 167 נמחק · [דוח מסירה](reports/2026-12-09-issue-167-bratmans-publication.md).
+
+## 10.12.2026 — רייזרים הכרמל בדאלית אל־כרמל
+
+רשומת מקום 706 פורסמה לאחר ביקורת עצמאית ואומתה בדף הציבורי. סמן המפה מציג את כתובת העסק. את נקודת המפגש והחניה יש לתאם עם המפעיל. [דף המקום](https://gonorth.co.il/places/hacarmel-rzr-daliyat-al-karmel/) · [כרטיס #169](https://github.com/rynrn/gonorth/issues/169) · [דוח מסירה](reports/2026-12-10-issue-169-hacarmel-rzr-publication.md).
+
+## 11.12.2026 — מוזיאון בר־דוד בקיבוץ ברעם
+
+- דף המוזיאון פורסם ברשומת GeoDirectory 708 לאחר ביקורת עצמאית. בבדיקה הקנונית עברו 19 מתוך 19 בדיקות. בבדיקה האנונימית הרגילה ובבדיקה עם פרמטר עקיפת מטמון עברו 16 מתוך 16 בדיקות בכל אחת. [דף המקום](https://gonorth.co.il/places/bar-david-museum/) · [כרטיס #176](https://github.com/rynrn/gonorth/issues/176) · [ביקורת איכות](https://github.com/rynrn/gonorth/issues/176#issuecomment-7615602346)
+
+## 2026-12-12 — מסעדת אנטוליה בכפר כמא
+
+רשומה 715 פורסמה לאחר ביקורת תוכן עצמאית. שורה 146 מסומנת הוסף. אומתו הרשומה הקנונית, העמוד הציבורי ושלושת הארכיונים. [כרטיס #183](https://github.com/rynrn/gonorth/issues/183) · [דף המקום](https://gonorth.co.il/places/anatolia-kfar-kama/) · [דוח הפרסום](reports/2026-12-12-issue-183-anatolia.md).
+
+## 2026-12-13 — סוויטות בוטיק נעמי בנטועה
+
+רשומה 717 פורסמה לאחר ביקורת עצמאית ואימות קנוני וציבורי. הדף מופיע בלינה ובגליל, עם נקודת מקום מאומתת והפניה למארחים לבירור כניסה וחניה. [דף המקום](https://gonorth.co.il/places/naomi-boutique-suites-netua/) · כרטיס 188 נמחק · [דוח האימות](reports/2026-12-13-issue-188-naomi.md).
+
+## חוות גזית — 15.12.2026
+
+רשומה 734 פורסמה לאחר ביקורת עצמאית ואומתה ב־WordPress ובדפדפן אנונימי. [דף המקום](https://gonorth.co.il/places/gazit-ranch-avital/) · [דוח האימות](reports/2026-12-15-issue-214-gazit-ranch.md) · [כרטיס 214](https://github.com/rynrn/gonorth/issues/214)
+
+## 15.12.2026 — משק לוי בשעל
+
+- רשומה 736 פורסמה בקטגוריית אטרקציות ובאזור גולן, עם המחשה מקורית 737 וגילוי נאות. אומתו עונתיות, הגעה למתחם, קריאה קנונית ודף אנונימי במובייל. [דף המקום](https://gonorth.co.il/places/meshek-levy-shaal/) · [כרטיס #217](https://github.com/rynrn/gonorth/issues/217) · [דוח הפרסום](reports/2026-12-15-issue-217-meshek-levy.md)
+
+## 16.12.2026 — יקב סומק
+
+- פורסם ואומת דף יקב סומק בזכרון יעקב, רשומה 738. שורה 150 הועברה ל״הוסף״ בתיעוד. [דוח](reports/2026-12-16-somek-winery-221.md) · [#221](https://github.com/rynrn/gonorth/issues/221)
+
+17.12.2026 — [#226](https://github.com/rynrn/gonorth/issues/226): צימר בשדות ביבנאל פורסם כרשומה 743 לאחר אימות מקורות, ביקורת עצמאית, תיקוף ויצירה ב־pending. הדף הציבורי, מובייל והתמונה המקורית עם גילוי AI אומתו. הכניסה לרכב טרם אומתה, לכן נשמר קישור המפה והוסתר כפתור ניווט אוטומטי. שורה 151 עודכנה במסמך ההמתנה. [דף המקום](https://gonorth.co.il/places/zimmer-basadot/) · [דוח](reports/2026-12-17-zimmer-basadot-226.md)
