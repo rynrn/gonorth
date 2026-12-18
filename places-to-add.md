@@ -158,6 +158,7 @@
 | 149 | משק לוי — שעל | אטרקציות | הוסף | https://gonorth.co.il/places/meshek-levy-shaal/ |
 | 150 | יקב סומק — זכרון יעקב | אוכל | הוסף | https://gonorth.co.il/places/somek-winery/ |
 | 151 | צימר בשדות — יבנאל | לינה | הוסף | https://gonorth.co.il/places/zimmer-basadot/ |
+| 152 | STR טיולי רייזרים בגליל — ג׳וליס | סיורים ופעילויות | הוסף | https://gonorth.co.il/places/str-rzr-julis/ |
 
 ---
 
