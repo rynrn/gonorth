@@ -1,6 +1,6 @@
 # GoNorth.co.il
 
-אתר תיירות בעברית לצפון ישראל, מבוסס WordPress ו־GeoDirectory.
+GoNorth הוא אתר בעברית למציאת מקומות, אטרקציות ומסלולי טיול בצפון ישראל, המבוסס על WordPress ו־GeoDirectory.
 
 ## מידע משתנה על מקומות
 
