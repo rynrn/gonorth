@@ -1,27 +1,27 @@
 ---
 name: gn-scout
-description: מגלה מקומות חדשים פוטנציאליים לאתר gonorth.co.il. מחפש דרך Google Places API לפי קטגוריה ואזור, מסנן כפילויות ומקומות שנסגרו, ומוסיף לרשימה places-to-add.md בסטטוס "ממתין".
+description: מגלה מקומות חדשים פוטנציאליים לאתר gonorth.co.il. מחפש דרך Google Places API לפי קטגוריה ואזור, מסנן כפילויות ומקומות שנסגרו, ומתעד כל מקום שאושר ברשימת ההמתנה ובכרטיס GitHub לתור הפרסום.
 license: MIT
 metadata:
   author: gonorth
-  version: "1.0.0"
+  version: "1.1.0"
   domain: discovery
   triggers: גילוי מקומות, scout, חפש מקומות, מצא מקומות, הרחב רשימה, places to scout
   role: researcher
   scope: discovery + filtering + list management
-  output-format: scout report → approval → places-to-add.md
+  output-format: scout report → approval → places-to-add.md + GitHub issue
 ---
 
 # GN Scout — גילוי מקומות חדשים ל-gonorth.co.il
 
 ## מטרה
 
-מחפש מקומות חדשים בצפון ישראל שמתאימים לקטגוריות האתר, מסנן כפילויות ומקומות סגורים, ומוסיף אותם לרשימת ההמתנה לאישור.
+מחפש מקומות חדשים בצפון ישראל שמתאימים לקטגוריות האתר, מסנן כפילויות ומקומות סגורים, ומעביר כל מקום שאושר לתור הפרסום באמצעות שורה ברשימה וכרטיס GitHub נפרד.
 
 ## סדר עבודה (חובה לפי הסדר)
 
 ```
-1. הגדרת קריטריוני חיפוש  →  2. חיפוש Google Places  →  3. סינון כפילויות  →  4. בדיקת פעילות  →  5. הצגת דוח סיור  →  6. אישור משתמש  →  7. הוספה לרשימה
+1. הגדרת קריטריוני חיפוש  →  2. חיפוש Google Places  →  3. סינון כפילויות  →  4. בדיקת פעילות  →  5. הצגת דוח סיור  →  6. אישור משתמש  →  7. רישום ומסירה לתור
 ```
 
 ---
@@ -64,46 +64,11 @@ metadata:
 
 **חשוב:** הפעל את כל הקריאות **מהשרת** בלבד — המפתח מוגבל ל-IP של השרת.
 
-**API Key:** `${GOOGLE_PLACES_API_KEY}`
+בשרת GoNorth השתמש ב־Places API (New). קרא את מפתח השרת מההגדרה המקומית המורשית והעבר אותו בכותרת `X-Goog-Api-Key` בלי להדפיס אותו.
 
-### 2א — חיפוש לפי אזור וסוג מקום
-
-```bash
-# חיפוש nearby (מומלץ — מחזיר הכי הרבה תוצאות רלוונטיות):
-ssh gonorth "curl -s 'https://maps.googleapis.com/maps/api/place/nearbysearch/json?\
-location=LAT,LNG\
-&radius=RADIUS\
-&type=TYPE\
-&language=iw\
-&key=${GOOGLE_PLACES_API_KEY}' | python3 -c \"
-import sys, json
-data = json.load(sys.stdin)
-for p in data.get('results', []):
-    print(p.get('place_id',''), '|', p.get('name',''), '|', p.get('rating','N/A'), '|', p.get('user_ratings_total',0), '|', p.get('business_status',''))
-\""
-```
-
-### 2ב — שליפת פרטים נוספים לכל מקום מועמד
-
-```bash
-# קריאה לכל place_id שעבר סינון ראשוני:
-ssh gonorth "curl -s 'https://maps.googleapis.com/maps/api/place/details/json?\
-place_id=PLACE_ID\
-&fields=name,business_status,permanently_closed,formatted_address,formatted_phone_number,website,opening_hours,rating,user_ratings_total,types\
-&language=iw\
-&key=${GOOGLE_PLACES_API_KEY}' | python3 -c \"
-import sys, json
-d = json.load(sys.stdin).get('result', {})
-print('שם:', d.get('name'))
-print('סטטוס:', d.get('business_status'))
-print('כתובת:', d.get('formatted_address'))
-print('טלפון:', d.get('formatted_phone_number'))
-print('אתר:', d.get('website'))
-print('דירוג:', d.get('rating'), '(', d.get('user_ratings_total'), 'ביקורות)')
-hours = d.get('opening_hours', {})
-print('פתוח עכשיו:', hours.get('open_now', 'לא ידוע'))
-\""
-```
+1. לחיפוש שלח `POST https://places.googleapis.com/v1/places:searchText` עם `textQuery` הכולל סוג מקום ואזור, `languageCode: he` ו־`regionCode: IL`. אמת את היישוב בפועל.
+2. בקש ב־`X-Goog-FieldMask` את `places.id`, `places.displayName`, `places.primaryType`, `places.businessStatus`, `places.rating`, `places.userRatingCount`, `places.formattedAddress`, `places.location`, `places.websiteUri` ו־`places.googleMapsUri`. להשלמת שדות חסרים אפשר לקרוא `GET /v1/places/{id}` עם שמות השדות ללא קידומת `places.`.
+3. השתמש ב־`businessStatus` לבדיקות הפעילות להלן (בממשק הישן שם השדה הוא `business_status`). שמור מזהה וקישור Maps לכל מועמד.
 
 ### 2ג — דגלי סינון מהמפי API
 
@@ -118,36 +83,14 @@ print('פתוח עכשיו:', hours.get('open_now', 'לא ידוע'))
 
 ## שלב 3 — סינון כפילויות
 
-### 3א — בדיקה ב-places-to-add.md
+השווה שם בעברית, איותים חלופיים, יישוב, מיקום ו־Google Place ID לפי הזמינות מול ארבעה מקורות:
 
-קרא את הקובץ וחפש התאמה לפי שם:
+- טבלת `places-to-add.md` בשורש עותק העבודה והגרסה המעודכנת ב־`origin/main`.
+- רשומות `gd_place` ב־WordPress וב־GeoDirectory, לרבות טיוטות וממתינות.
+- כרטיסים פתוחים וסגורים ו־PRs ב־`rynrn/gonorth`. בדוק גם את גוף הכרטיסים שמכילים כמה מקומות.
+- בהפעלה מחזורית, הצעות קודמות בזיכרון הריצה.
 
-```bash
-# קרא את הרשימה הקיימת:
-cat /Users/navisror/dev/gonorth/places-to-add.md
-```
-
-אם השם (או שם דומה מאוד) כבר מופיע ברשימה בכל סטטוס — **דחה** את המקום ואל תוסיף.
-
-### 3ב — בדיקה באתר עצמו
-
-```bash
-# חיפוש לפי שם ב-WordPress:
-ssh gonorth "wp post list --post_type=gd_place --post_status=any \
-  --fields=ID,post_title,post_status \
-  --search='PLACE_NAME' \
-  --path=/var/www/gonorth --allow-root 2>/dev/null"
-```
-
-אם מוחזר תוצאה — המקום כבר קיים באתר. **דחה** אותו.
-
-### 3ג — טבלת החלטות
-
-| נמצא ב-places-to-add.md | נמצא באתר | פעולה |
-|---|---|---|
-| לא | לא | המשך — מועמד תקין |
-| כן (כל סטטוס) | לא משנה | **דחה** |
-| לא | כן | **דחה** |
+מקום קיים או משימת פרסום קיימת לא נספרים כמקום חדש. במסירה שנקטעה, זהה את המועמד שכבר אושר והשלם רק את התוצר החסר לפי שלב 7.
 
 ---
 
@@ -230,7 +173,7 @@ ssh gonorth "curl -s -o /dev/null -w '%{http_code}' --max-time 10 'WEBSITE_URL'"
 
 ## שלב 6 — אישור משתמש
 
-**עצור כאן.** חכה לתשובת המשתמש:
+בקשה מפורשת להוסיף או להעביר לתור כמות מוגדרת של מקומות שעומדים בקריטריונים, או הוראת קבע מקבילה, מאשרת את המסירה בשלב 7. בסיור שביקש הצעות בלבד, הצג את הדוח והמתן לבחירה:
 
 | תגובה | פעולה |
 |--------|--------|
@@ -242,15 +185,20 @@ ssh gonorth "curl -s -o /dev/null -w '%{http_code}' --max-time 10 'WEBSITE_URL'"
 
 ---
 
-## שלב 7 — הוספה ל-places-to-add.md
+## שלב 7 — כרטיס פרסום ושורה ברשימת המקומות
 
-עבור כל מקום שאושר, הוסף שורה לטבלה בקובץ `/Users/navisror/dev/gonorth/places-to-add.md`.
+לכל מקום שאושר נדרשים כרטיס פרסום אחד ב־`rynrn/gonorth` ושורה אחת בטבלה שבשורש המאגר. השתמש בסקיל `gonorth-issue` ובתבנית `references/issue-body.md` שלו. אם הם חסרים בעותק העבודה, קרא אותם מ־`origin/main:.agents/skills/gonorth-issue/` לאחר אימות ה־origin ורענון הענף.
 
-### פורמט השורה
+1. הכן כרטיס בעברית עם שם ויישוב, קטגוריה, Place ID, דירוג ומספר ביקורות, פעילות, קישורים ומועד בדיקת המקורות ותוצאות בדיקת הכפילות. הגדר כתוצר דף מקום ציבורי מאומת. תנאי הקבלה יכסו אימות וביקורת עצמאית, רשומת `gd_place` ב־`pending`, פרסום בחשבון מורשה ובדיקת הדף הציבורי לפי `gn-place` ו־`AGENTS.md`.
+2. לפני כתיבה תפוס בלעדית את `gonorth-agent-ready.lock` ב־`git rev-parse --path-format=absolute --git-common-dir` של מאגר GoNorth המקומי, באמצעות יצירה אטומית (CreateNew). רשום מזהה ריצה וזמן. כשהנעילה תפוסה, דחה את המסירה. אם הריצה המחזיקה הסתיימה באופן חריג, דווח על מזהה הריצה והמצב לבירור מול בעל הנעילה — גילה לבדו אינו בסיס להסרה. תחת הנעילה קרא מחדש את הטבלה ואת הכרטיסים ובדוק התאמה לפני יצירה.
+3. צור את הכרטיס עם התווית הקיימת `agent-ready` באותה פעולת יצירה. קרא אותו חזרה ואמת מאגר, מספר, גוף, סטטוס פתוח ותווית. הוסף בסוף הטבלה, לפני המפריד הבא, שורה בת חמש עמודות. עמודת הקישור מובילה לכרטיס בזמן ההמתנה:
 
-```
-| [מספר רץ] | [שם המקום] | [קטגוריה בעברית] | ממתין |
-```
+   ```markdown
+   | 122 | שם המקום — יישוב | אוכל | ממתין | [#126](https://github.com/rynrn/gonorth/issues/126) |
+   ```
+
+4. אם הפעולה נקטעה, חפש גם כרטיסים סגורים לפי Place ID ושמות לפני ניסיון יצירה נוסף. לכרטיס קיים של אותה מסירה השלם את השורה או הקישור בהתאם למצב הפרסום בפועל. לשורת המתנה מאושרת שחסר לה כרטיס, צור וקשר אותו לאחר בדיקת כפילות עדכנית. שמור על מצב הכרטיס ותוויות התפיסה שלו. כשתוצאת יצירה אינה ידועה, קרא ישירות את רשימת ה־Issues העדכנית בכל הסטטוסים (כולל עימוד), ובדוק את ה־Place ID בגוף הכרטיס ואת זהות המקום. אם עדיין לא ניתן להכריע, עצור את היצירה ודווח על החסם. חדש כתיבה רק לאחר שמצב הפעולה התברר.
+5. ודא התאמה של שורה וכרטיס לכל מועמד ודווח כמה הועברו לתור, עם קישורים ופירוט כל מסירה חלקית. שחרר רק את הנעילה שמכילה את מזהה הריצה שלך לאחר בירור מצב הכתיבה.
 
 ### כללי הוספה
 
@@ -268,28 +216,6 @@ ssh gonorth "curl -s -o /dev/null -w '%{http_code}' --max-time 10 'WEBSITE_URL'"
 
 - **סטטוס** — תמיד `ממתין` (לא `הוסף`)
 
-### עדכון הקובץ
-
-השתמש בכלי Edit להוסיף את השורות **לפני שורת `---` הסוגרת את הטבלה**:
-
-```bash
-# קרא את הקובץ כדי לאתר את מיקום ההוספה:
-# /Users/navisror/dev/gonorth/places-to-add.md
-```
-
-לאחר ההוספה, הצג ללקוח אישור:
-
-```
-נוספו X מקומות לרשימת ההמתנה:
-- [שם 1]
-- [שם 2]
-...
-
-כדי להוסיף אותם לאתר, השתמש בסקיל gn-place או הרץ /next-place
-```
-
----
-
 ## כללים קשיחים
 
 | חובה | אסור |
@@ -298,7 +224,7 @@ ssh gonorth "curl -s -o /dev/null -w '%{http_code}' --max-time 10 'WEBSITE_URL'"
 | לבדוק כפילויות לפני כל הוספה | להוסיף מקום שכבר קיים באתר או ברשימה |
 | לדחות אוטומטית `CLOSED_PERMANENTLY` | להוסיף מקום סגור לרשימה |
 | לסמן בדוח מקומות עם `CLOSED_TEMPORARILY` | להוסיף `CLOSED_TEMPORARILY` בלי לשאול |
-| לחכות לאישור משתמש לפני שינוי הקובץ | לשנות את places-to-add.md ללא אישור |
+| לפעול לפי האישור בשלב 6 | להכניס לתור מועמד שלא אושר |
 | סטטוס "ממתין" בלבד לתוצאות החיפוש | לשים "הוסף" — זה תפקיד gn-place בלבד |
 | לוודא דירוג >= 4.0 ו->=50 ביקורות | להוסיף מקומות עם מעט ביקורות מאוד |
 | לכתוב שמות בעברית | לכתוב שמות באנגלית בקובץ |
@@ -311,14 +237,14 @@ ssh gonorth "curl -s -o /dev/null -w '%{http_code}' --max-time 10 'WEBSITE_URL'"
 משתמש: "scout מסעדות בגולן"
 
 1. קריטריונים: קטגוריה=אוכל, אזור=גולן, lat=33.10 lng=35.80 radius=40000
-2. API: nearbysearch type=restaurant, language=iw
+2. API: searchText, languageCode=he
 3. תוצאות: 18 מסעדות
 4. סינון סגורים: 2 נמחקו (CLOSED_PERMANENTLY)
 5. סינון כפילויות: 1 נמחקה (כבר ברשימה)
 6. סינון דירוג <4.0: 3 נמחקו
 7. נותרו: 12 מועמדים
 8. הצגת דוח → המשתמש מאשר 8 מהם
-9. הוספת 8 שורות ל-places-to-add.md עם סטטוס "ממתין"
+9. יצירת 8 כרטיסי agent-ready וקישור כל כרטיס לשורה משלו בסטטוס "ממתין"
 ```
 
 ## Shared change contract

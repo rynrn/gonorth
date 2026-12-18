@@ -649,6 +649,10 @@ Final acceptance review passed: risk-level minimums and a transferable handoff s
 
 שרת `gonorth-meta-readonly` הותקן מחוץ ל־Git ונרשם ב־Codex; כליו נטענו בשיחה ונבדקו. `analytics-mcp` ו־`gsc` נשמרו ואומתו. הוכנה שמירת סוד ב־Windows DPAPI ונבדקה עם נתון דמה בלבד. אין עדיין טוקן או Page ID מאושר: כלי Chrome נכשל לפני גישה לדפדפן באותה תקלה של Windows sandbox גם לאחר איפוס. נדרשת התאוששות כלי הדפדפן, יצירת הטוקן בשתי הרשאות הקריאה שכבר אושרו, וקריאה חיה מדף GoNorth. [דוח והוראות המשך](reports/2026-10-11-meta-mcp-local-partial.md).
 
+## 2026-12-08 — פרסום אורי בורי בעכו
+
+רשומת GeoDirectory 663 של מסעדת אורי בורי פורסמה לאחר ביקורת תוכן עצמאית. אומתו הרשומה הקנונית, HTTP 200 ותצוגת מובייל אנונימית. [דף המקום](https://gonorth.co.il/places/uri-buri-akko/) · [בדיקות ומקורות בכרטיס #128](https://github.com/rynrn/gonorth/issues/128).
+
 ## 2026-10-12 — הכנת סנכרון מלא ל־GitHub
 
 לבקשת הבעלים הוכנו השינויים המקומיים בקוד, בתוכן ובתיעוד לסנכרון לענף main. סודות, פרופילי דפדפן, מטמונים וגיבויי מסד נתונים נשארים מקומיים. סריקות הסודות ו־14 בדיקות Python עברו. תוצאת הדחיפה תדווח לאחר אימות מול GitHub. [דוח הסנכרון](reports/2026-10-12-git-sync.md).
@@ -658,6 +662,10 @@ Final acceptance review passed: risk-level minimums and a transferable handoff s
 ## SDLC — 18.11.2026
 
 נוספו סקיל SDLC לפרויקט ופלאגין עם בדיקות, runner, תרשים ומיזוג אוטומטי לאחר CI באישור המשתמש. [דוח](reports/2026-11-18-sdlc-skill.md).
+
+## 2026-12-08 — לימוזין ברמת ישי
+
+רשומת GeoDirectory 669 פורסמה לאחר ביקורת תוכן עצמאית. אומתו הרשומה הקנונית, HTTP 200 ותצוגת מובייל אנונימית. [דף המקום](https://gonorth.co.il/places/limousine-ramat-yishai/) · [אישור הביקורת](https://github.com/rynrn/gonorth/issues/131#issuecomment-7521146041) · [בדיקות ומקורות בכרטיס #131](https://github.com/rynrn/gonorth/issues/131).
 
 ## SDLC Windows — 18.11.2026
 
