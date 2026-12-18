@@ -1,0 +1,4 @@
+[
+  {"number":1,"state":"open","labels":["agent-ready","documentation"],"template":"pilot-heading","acceptance":"exact-pilot-heading","dependencies":[],"open_pr":true,"assigned":false},
+  {"number":2,"state":"open","labels":["agent-ready","documentation"],"template":"pilot-heading","acceptance":"exact-pilot-heading","dependencies":[],"open_pr":false,"assigned":false}
+]
