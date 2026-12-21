@@ -158,6 +158,7 @@
 | 149 | משק לוי — שעל | אטרקציות | הוסף | https://gonorth.co.il/places/meshek-levy-shaal/ |
 | 150 | יקב סומק — זכרון יעקב | אוכל | הוסף | https://gonorth.co.il/places/somek-winery/ |
 | 151 | צימר בשדות — יבנאל | לינה | הוסף | https://gonorth.co.il/places/zimmer-basadot/ |
+| 155 | בצל הפקאן — מושב קשת | לינה | הוסף | https://gonorth.co.il/places/betzel-hapekan-keshet/ |
 
 ---
 
