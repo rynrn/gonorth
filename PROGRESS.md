@@ -160,3 +160,7 @@ location ~* \.(css|js)$ {
 ## 2026-12-17 — פרסום מקום ביבנאל
 
 - [x] [#226](https://github.com/rynrn/gonorth/issues/226) — צימר בשדות, רשומה 743 פורסמה ונבדקה בדף הציבורי ובמובייל. [דף המקום](https://gonorth.co.il/places/zimmer-basadot/) · [דוח](memory/reports/2026-12-17-zimmer-basadot-226.md).
+
+## 2026-12-23 — פרסום בית יגאל אלון
+
+- [x] [#242](https://github.com/rynrn/gonorth/issues/242) — בית יגאל אלון בגינוסר, רשומה 769 פורסמה לאחר ביקורת עצמאית ואומתה במובייל ובמחשב. [דף המקום](https://gonorth.co.il/places/yigal-allon-centre-ginosar/) · [דוח](memory/reports/2026-12-23-issue-242-yigal-allon-centre.md).
