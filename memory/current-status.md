@@ -752,3 +752,5 @@ Added project configuration and repaired CRLF role validation. Regression reprod
 - פורסם ואומת דף יקב סומק בזכרון יעקב, רשומה 738. שורה 150 הועברה ל״הוסף״ בתיעוד. [דוח](reports/2026-12-16-somek-winery-221.md) · [#221](https://github.com/rynrn/gonorth/issues/221)
 
 17.12.2026 — [#226](https://github.com/rynrn/gonorth/issues/226): צימר בשדות ביבנאל פורסם כרשומה 743 לאחר אימות מקורות, ביקורת עצמאית, תיקוף ויצירה ב־pending. הדף הציבורי, מובייל והתמונה המקורית עם גילוי AI אומתו. הכניסה לרכב טרם אומתה, לכן נשמר קישור המפה והוסתר כפתור ניווט אוטומטי. שורה 151 עודכנה במסמך ההמתנה. [דף המקום](https://gonorth.co.il/places/zimmer-basadot/) · [דוח](reports/2026-12-17-zimmer-basadot-226.md)
+
+24.12.2026 — [#244](https://github.com/rynrn/gonorth/issues/244): גוהר חצר יין בראש פינה פורסם אחרי ביקורת עצמאית ואומת ב־HTTP 200. רשומה #777 והמחשה #778. שעות סוף השבוע מיוחסות לאתר העסק עם המלצה לבדוק לפני הגעה, וקישור Waze מצביע לכתובת המפעיל. [דף המקום](https://gonorth.co.il/places/gohar-wine-courtyard-rosh-pina/) · [דוח הפרסום](reports/2026-12-24-issue-244-gohar-wine-yard.md).
