@@ -158,6 +158,7 @@
 | 149 | משק לוי — שעל | אטרקציות | הוסף | https://gonorth.co.il/places/meshek-levy-shaal/ |
 | 150 | יקב סומק — זכרון יעקב | אוכל | הוסף | https://gonorth.co.il/places/somek-winery/ |
 | 151 | צימר בשדות — יבנאל | לינה | הוסף | https://gonorth.co.il/places/zimmer-basadot/ |
+| 159 | מלון H34 (המעפילים 34) — נהריה | לינה | הוסף | https://gonorth.co.il/places/h34-boutique-hotel-nahariya/ |
 
 ---
 
