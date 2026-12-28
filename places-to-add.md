@@ -158,6 +158,7 @@
 | 149 | משק לוי — שעל | אטרקציות | הוסף | https://gonorth.co.il/places/meshek-levy-shaal/ |
 | 150 | יקב סומק — זכרון יעקב | אוכל | הוסף | https://gonorth.co.il/places/somek-winery/ |
 | 151 | צימר בשדות — יבנאל | לינה | הוסף | https://gonorth.co.il/places/zimmer-basadot/ |
+| 162 | נילי בית יין — זכרון יעקב | אוכל | הוסף | [דף המקום](https://gonorth.co.il/places/nili-wine-house/) · GeoDirectory 793 · [#252](https://github.com/rynrn/gonorth/issues/252) |
 
 ---
 
