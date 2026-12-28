@@ -23,6 +23,7 @@
 - [x] Set up map display on directory pages — 2026-04-10
 - [x] Configure front-end business submission form — 2026-04-10
 - [x] Set up admin approval workflow for new listings — 2026-04-10 (default_status=pending מוגדר)
+- [x] נילי בית יין בזכרון יעקב פורסמה ואומתה — 2026-12-28 · [#252](https://github.com/rynrn/gonorth/issues/252)
 - [x] Ratings — דירוגים מגוגל בלבד (GeoDirectory reviews מושבתים) — 2026-04-11
 
 ## Phase 3 — Bookings
