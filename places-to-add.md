@@ -158,6 +158,7 @@
 | 149 | משק לוי — שעל | אטרקציות | הוסף | https://gonorth.co.il/places/meshek-levy-shaal/ |
 | 150 | יקב סומק — זכרון יעקב | אוכל | הוסף | https://gonorth.co.il/places/somek-winery/ |
 | 151 | צימר בשדות — יבנאל | לינה | הוסף | https://gonorth.co.il/places/zimmer-basadot/ |
+| 163 | מלון גרנד ויסטה — כפר יובל | לינה | הוסף | [דף המקום](https://gonorth.co.il/places/grand-vista-hotel-kfar-yuval/) · [#254](https://github.com/rynrn/gonorth/issues/254) |
 
 ---
 
