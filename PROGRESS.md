@@ -160,3 +160,8 @@ location ~* \.(css|js)$ {
 ## 2026-12-17 — פרסום מקום ביבנאל
 
 - [x] [#226](https://github.com/rynrn/gonorth/issues/226) — צימר בשדות, רשומה 743 פורסמה ונבדקה בדף הציבורי ובמובייל. [דף המקום](https://gonorth.co.il/places/zimmer-basadot/) · [דוח](memory/reports/2026-12-17-zimmer-basadot-226.md).
+
+
+## 2026-12-29 — פרסום מלון גרנד ויסטה בכפר יובל
+
+- [x] [#254](https://github.com/rynrn/gonorth/issues/254) — רשומה 796 פורסמה אחרי ביקורת עצמאית ונבדקה בדף הציבורי. [דף המקום](https://gonorth.co.il/places/grand-vista-hotel-kfar-yuval/) · [דוח](memory/reports/2026-12-29-issue-254-grand-vista.md).
