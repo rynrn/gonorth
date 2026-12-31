@@ -160,3 +160,6 @@ location ~* \.(css|js)$ {
 ## 2026-12-17 — פרסום מקום ביבנאל
 
 - [x] [#226](https://github.com/rynrn/gonorth/issues/226) — צימר בשדות, רשומה 743 פורסמה ונבדקה בדף הציבורי ובמובייל. [דף המקום](https://gonorth.co.il/places/zimmer-basadot/) · [דוח](memory/reports/2026-12-17-zimmer-basadot-226.md).
+
+
+31.12.2026 — פורסם ואומת [דף מוזיאון אוצרות בחומה בעכו](https://gonorth.co.il/places/treasures-in-the-walls-museum-akko/). רשומה 805. [כרטיס #257](https://github.com/rynrn/gonorth/issues/257). [דוח אימות](memory/reports/2026-12-31-issue-257-museum-akko.md)
